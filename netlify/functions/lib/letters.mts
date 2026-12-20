@@ -18,7 +18,7 @@ export function getDb() {
 
 export async function notifyLetterOnce(
   db: ReturnType<typeof getDatabase>,
-  attempt: string,
+  attemptId: string,
 ): Promise<void> {
   const apiKey = Netlify.env.get("RESEND_API_KEY");
   const notifyEmail = Netlify.env.get("NOTIFY_EMAIL");
@@ -29,12 +29,12 @@ export async function notifyLetterOnce(
   }
 
   const claimed = await db.sql`
-    UPDATE purple_sky_letters
-    SET notified_at = NOW()
-    WHERE attempt = ${attempt}
-      AND status = 'received'
+    UPDATE open_letters
+    SET notified_at = NOW(), next_notification_at = NULL
+    WHERE id = ${attemptId}::uuid
+      AND received_at IS NOT NULL
       AND notified_at IS NULL
-    RETURNING attempt, name, location, checkout_email, message, permission_to_share, amount_cents, paid_at
+    RETURNING id, name, location, email, message, permission_to_share, received_at
   `;
 
   if (claimed.length === 0) {
@@ -47,14 +47,14 @@ export async function notifyLetterOnce(
   const shareChoice = row.permission_to_share
     ? "Yes — okay to share anonymously in a Purple Sky Comfort video"
     : "No — private for you to read only";
-  const amountUsd = ((Number(row.amount_cents) || PRICE_CENTS) / 100).toFixed(2);
+  const amountUsd = (PRICE_CENTS / 100).toFixed(2);
 
   const textBody = [
     "New Open Letter — Purple Sky Comfort",
     "====================================",
     `Name / Nickname: ${senderName}`,
     `Age & Location:  ${senderLoc}`,
-    `Checkout Email:  ${row.checkout_email}`,
+    `Checkout Email:  ${row.email}`,
     `Amount Paid:     $${amountUsd} USD`,
     `Sharing Choice:  ${shareChoice}`,
     "",
@@ -73,18 +73,19 @@ export async function notifyLetterOnce(
         text: textBody,
       },
       {
-        idempotencyKey: `purple-sky-letter-${attempt}`,
+        idempotencyKey: `purple-sky-letter-${attemptId}`,
       },
     );
     if (error) {
       throw new Error(error.message || "Resend error");
     }
   } catch (err) {
-    console.error("Resend notification failed for attempt:", attempt, err instanceof Error ? err.message : "unknown");
+    console.error("Resend notification failed for attempt:", attemptId, err instanceof Error ? err.message : "unknown");
     await db.sql`
-      UPDATE purple_sky_letters
-      SET notified_at = NULL
-      WHERE attempt = ${attempt}
+      UPDATE open_letters
+      SET notified_at = NULL,
+          next_notification_at = NOW() + INTERVAL '5 minutes'
+      WHERE id = ${attemptId}::uuid
     `;
   }
 }
@@ -92,13 +93,13 @@ export async function notifyLetterOnce(
 export async function verifyAndFinalizeAttempt(
   db: ReturnType<typeof getDatabase>,
   stripe: Stripe,
-  attempt: string,
+  attemptId: string,
   isCancel = false,
 ): Promise<"received" | "pending" | "expired"> {
   const rows = await db.sql`
-    SELECT attempt, stripe_session_id, amount_cents, status
-    FROM purple_sky_letters
-    WHERE attempt = ${attempt}
+    SELECT id, stripe_session_id, received_at
+    FROM open_letters
+    WHERE id = ${attemptId}::uuid
     LIMIT 1
   `;
 
@@ -107,37 +108,30 @@ export async function verifyAndFinalizeAttempt(
   }
 
   const row = rows[0];
-  if (row.status === "received") {
-    await notifyLetterOnce(db, attempt);
+  if (row.received_at) {
+    await notifyLetterOnce(db, attemptId);
     return "received";
-  }
-  if (row.status === "expired") {
-    return "expired";
   }
 
   const sessionId = row.stripe_session_id as string | null;
   if (!sessionId) {
-    if (isCancel) {
-      await db.sql`UPDATE purple_sky_letters SET status = 'expired' WHERE attempt = ${attempt}`;
-      return "expired";
-    }
-    return "pending";
+    return isCancel ? "expired" : "pending";
   }
 
   const session = await stripe.checkout.sessions.retrieve(sessionId);
-  const expectedAmount = Number(row.amount_cents) || PRICE_CENTS;
 
   if (
     session.payment_status === "paid" &&
-    session.amount_total === expectedAmount &&
-    session.metadata?.attempt === attempt
+    session.amount_total === PRICE_CENTS &&
+    session.metadata?.attempt === attemptId
   ) {
     await db.sql`
-      UPDATE purple_sky_letters
-      SET status = 'received', paid_at = COALESCE(paid_at, NOW())
-      WHERE attempt = ${attempt}
+      UPDATE open_letters
+      SET received_at = COALESCE(received_at, NOW()),
+          next_notification_at = COALESCE(next_notification_at, NOW())
+      WHERE id = ${attemptId}::uuid
     `;
-    await notifyLetterOnce(db, attempt);
+    await notifyLetterOnce(db, attemptId);
     return "received";
   }
 
@@ -149,11 +143,6 @@ export async function verifyAndFinalizeAttempt(
         // Ignore if already expired or completed concurrently
       }
     }
-    await db.sql`
-      UPDATE purple_sky_letters
-      SET status = 'expired'
-      WHERE attempt = ${attempt} AND status = 'pending'
-    `;
     return "expired";
   }
 

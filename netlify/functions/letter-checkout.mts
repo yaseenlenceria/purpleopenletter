@@ -52,18 +52,21 @@ export default async (req: Request) => {
     return Response.json({ error: "Please write your letter before continuing." }, { status: 400 });
   }
 
+  const reqUrl = new URL(req.url);
+  const origin = `${reqUrl.protocol}//${reqUrl.host}`;
+
   const existing = await db.sql`
-    SELECT stripe_session_id, status
-    FROM purple_sky_letters
-    WHERE attempt = ${attempt}
+    SELECT stripe_session_id, received_at
+    FROM open_letters
+    WHERE id = ${attempt}::uuid
     LIMIT 1
   `;
 
   if (existing.length > 0) {
-    if (existing[0].status === "received") {
+    if (existing[0].received_at) {
       return Response.json({ state: "received" });
     }
-    if (existing[0].status === "pending" && existing[0].stripe_session_id) {
+    if (existing[0].stripe_session_id) {
       const session = await stripe.checkout.sessions.retrieve(String(existing[0].stripe_session_id));
       if (session.payment_status === "paid") {
         const state = await verifyAndFinalizeAttempt(db, stripe, attempt, false);
@@ -76,23 +79,20 @@ export default async (req: Request) => {
   }
 
   await db.sql`
-    INSERT INTO purple_sky_letters (
-      attempt, name, location, checkout_email, message, permission_to_share, amount_cents, status
+    INSERT INTO open_letters (
+      id, name, location, email, message, permission_to_share, return_origin
     )
     VALUES (
-      ${attempt}, ${name}, ${location}, ${checkoutEmail}, ${message}, ${permissionToShare}, ${PRICE_CENTS}, 'pending'
+      ${attempt}::uuid, ${name}, ${location}, ${checkoutEmail}, ${message}, ${permissionToShare}, ${origin}
     )
-    ON CONFLICT (attempt) DO UPDATE SET
+    ON CONFLICT (id) DO UPDATE SET
       name = EXCLUDED.name,
       location = EXCLUDED.location,
-      checkout_email = EXCLUDED.checkout_email,
+      email = EXCLUDED.email,
       message = EXCLUDED.message,
       permission_to_share = EXCLUDED.permission_to_share,
-      amount_cents = EXCLUDED.amount_cents
+      return_origin = EXCLUDED.return_origin
   `;
-
-  const reqUrl = new URL(req.url);
-  const origin = `${reqUrl.protocol}//${reqUrl.host}`;
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
@@ -116,9 +116,10 @@ export default async (req: Request) => {
   });
 
   await db.sql`
-    UPDATE purple_sky_letters
-    SET stripe_session_id = ${session.id}
-    WHERE attempt = ${attempt}
+    UPDATE open_letters
+    SET stripe_session_id = ${session.id},
+        next_check_at = NOW() + INTERVAL '2 minutes'
+    WHERE id = ${attempt}::uuid
   `;
 
   return Response.json({ url: session.url, state: "pending" });
