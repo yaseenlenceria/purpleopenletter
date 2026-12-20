@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Write Your Open Letter — Purple Sky Comfort</title>
+  <style>
+    :root {
+      --bg-top: #0c0717;
+      --bg-bottom: #1a1030;
+      --card: rgba(26, 17, 46, 0.88);
+      --card-soft: rgba(184, 140, 255, 0.07);
+      --border: rgba(196, 165, 255, 0.22);
+      --text: #f6f1ff;
+      --muted: #c7bce0;
+      --accent: #c39bff;
+      --accent-strong: #9f71f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(124, 68, 214, 0.30) 0%, transparent 46%),
+        radial-gradient(circle at 82% 85%, rgba(92, 48, 176, 0.25) 0%, transparent 46%),
+        linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 14px 40px;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 34px 30px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(184, 140, 255, 0.12);
+      border: 1px solid rgba(196, 165, 255, 0.24);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .channel-tag {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 5vw, 35px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.22;
+    }
+
+    .creator-note {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .creator-note strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .step-card {
+      background: var(--card-soft);
+      border: 1px solid rgba(196, 165, 255, 0.16);
+      border-radius: 14px;
+      padding: 12px 13px;
+    }
+
+    .step-num {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    @media (max-width: 620px) {
+      .steps {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 24px 18px;
+        border-radius: 18px;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 7px;
+      color: #ece4ff;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      background: rgba(11, 7, 22, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 16px;
+      padding: 13px 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(195, 155, 255, 0.2);
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .helper {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: #a699c9;
+    }
+
+    textarea {
+      min-height: 200px;
+      resize: vertical;
+      margin-bottom: 6px;
+    }
+
+    .char-row {
+      display: flex;
+      justify-content: flex-end;
+      font-size: 12px;
+      color: #9e91c2;
+      margin-bottom: 16px;
+    }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-bottom: 20px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(11, 7, 22, 0.45);
+      border: 1px solid rgba(196, 165, 255, 0.14);
+      font-size: 14.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .checkbox-wrap input {
+      margin-top: 3px;
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .why-box {
+      margin: 0 0 18px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(195, 155, 255, 0.08);
+      border: 1px solid rgba(195, 155, 255, 0.2);
+      font-size: 14px;
+      color: #ded4f5;
+      line-height: 1.5;
+    }
+
+    .why-box strong {
+      color: #ffffff;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 16px 22px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #130926;
+      background: linear-gradient(135deg, #d2b4ff, var(--accent-strong));
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(159, 113, 247, 0.32);
+      transition: transform 0.12s, filter 0.2s;
+    }
+
+    button:hover {
+      filter: brightness(1.06);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: #b1a3d4;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 15px 16px;
+      border-radius: 12px;
+      display: none;
+      font-size: 15.5px;
+    }
+
+    .status.ok {
+      display: block;
+      background: rgba(126, 217, 166, 0.14);
+      border: 1px solid rgba(126, 217, 166, 0.38);
+      color: #d4fce5;
+    }
+
+    .status.pending {
+      display: block;
+      background: rgba(184, 140, 255, 0.12);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .status.err {
+      display: block;
+      background: rgba(255, 120, 120, 0.12);
+      border: 1px solid rgba(255, 120, 120, 0.35);
+      color: #ffd4d4;
+    }
+
+    #retryBtn {
+      margin-top: 12px;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #9b8ec0;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="brand-row">
+      <div class="badge">💜 Purple Sky Comfort</div>
+      <span class="channel-tag">From YouTube • Direct Open Letter</span>
+    </div>
+
+    <h1>Leave Your Open Letter</h1>
+    <p class="creator-note">
+      I started Purple Sky Comfort for my grandma and for every Silver ARMY who needed a safe, gentle corner online.
+      If you have something on your heart that you’ve never had a place to say out loud, write it below —
+      <strong>I personally receive and read every single letter.</strong>
+    </p>
+
+    <div class="steps" aria-label="How this works">
+      <div class="step-card">
+        <div class="step-num">Step 1</div>
+        <div class="step-title">Write Your Words</div>
+        <div class="step-desc">No account needed. Share privately or anonymously.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Step 2</div>
+        <div class="step-title">$7.99 via Stripe</div>
+        <div class="step-desc">Secure card / Apple Pay checkout with instant receipt.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Step 3</div>
+        <div class="step-title">Delivered to Me</div>
+        <div class="step-desc">Sent straight to my inbox right after confirmation.</div>
+      </div>
+    </div>
+
+    <form id="letterForm" method="post">
+      <fieldset id="letterFields" disabled>
+        <div class="row">
+          <div>
+            <label for="name">Name or Nickname (optional)</label>
+            <input id="name" name="name" type="text" maxlength="120" placeholder="e.g. Sarah, or Anonymous" />
+          </div>
+          <div>
+            <label for="location">Age &amp; Where You’re From (optional)</label>
+            <input id="location" name="location" type="text" maxlength="160" placeholder="e.g. 64, Texas" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="checkout_email">Your Email (for your Stripe receipt)</label>
+          <input id="checkout_email" name="checkout_email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
+          <div class="helper">Used only for your payment receipt and matching your letter.</div>
+        </div>
+
+        <label for="letter">Your Words / Feelings</label>
+        <textarea
+          id="letter"
+          name="message"
+          required
+          maxlength="10000"
+          placeholder="Take your time and write whatever is on your heart today..."
+        ></textarea>
+        <div class="char-row"><span id="charCount">0</span> / 10,000</div>
+
+        <label class="checkbox-wrap">
+          <input type="checkbox" name="permission_to_share" value="Yes, okay to share anonymously" />
+          <span><strong>Optional:</strong> You may share my words anonymously in a future Purple Sky Comfort video (leave unchecked to keep this 100% private between us).</span>
+        </label>
+
+        <div class="why-box" id="paymentNote">
+          <strong>Why $7.99?</strong> Every Purple Sky Comfort video takes hours of writing, voicing, and editing. This one-time $7.99 support contribution helps keep the channel going and ensures every letter gets real, personal attention. Your letter is never shared with Stripe and is delivered only after payment is confirmed.
+        </div>
+
+        <button type="submit" id="submitBtn" aria-describedby="paymentNote">Continue to $7.99 Checkout</button>
+
+        <div class="trust-row">
+          <span>🔒 Secured by Stripe</span>
+          <span>💌 Instant Stripe Receipt</span>
+          <span>💜 Read Personally</span>
+        </div>
+      </fieldset>
+    </form>
+
+    <noscript><p>Please enable JavaScript to submit your letter and complete checkout.</p></noscript>
+    <div id="statusBox" class="status" role="status" tabindex="-1"></div>
+    <button type="button" id="retryBtn" hidden>Check Payment Status</button>
+
+    <p class="footer-note">You are never alone under the purple sky.</p>
+  </main>
+
+  <script src="/checkout.js" defer></script>
+</body>
+</html>
