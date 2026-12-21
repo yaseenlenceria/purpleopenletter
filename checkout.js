@@ -8,6 +8,9 @@ const charCount = document.getElementById('charCount');
 const writingWhisper = document.getElementById('writingWhisper');
 const liveSignature = document.getElementById('liveSignature');
 const wrapEl = document.querySelector('.wrap');
+const paperSheet = document.getElementById('paperSheet');
+const paperAnchor = document.getElementById('paperAnchor');
+const paperToggleBtn = document.getElementById('paperToggleBtn');
 const nameInput = document.getElementById('name');
 const locationInput = document.getElementById('location');
 const moodButtons = document.querySelectorAll('.mood-btn');
@@ -114,13 +117,48 @@ function updateWritingFeedback() {
   }
 }
 
+function setPaperFullscreen(open) {
+  if (!paperSheet || !paperToggleBtn) return;
+  if (open) {
+    if (paperSheet.parentNode !== document.body) {
+      document.body.appendChild(paperSheet);
+    }
+    paperSheet.classList.add('is-fullscreen');
+    document.body.style.overflow = 'hidden';
+    paperToggleBtn.textContent = 'Done Writing ✓';
+  } else {
+    paperSheet.classList.remove('is-fullscreen');
+    document.body.style.overflow = '';
+    paperToggleBtn.textContent = '⤢ Expand Paper';
+    if (paperAnchor && paperAnchor.parentNode) {
+      paperAnchor.parentNode.insertBefore(paperSheet, paperAnchor.nextSibling);
+    }
+  }
+}
+
 if (letterInput && charCount) {
   letterInput.addEventListener('input', updateWritingFeedback);
-  letterInput.addEventListener('focus', () => wrapEl?.classList.add('is-writing'));
+  letterInput.addEventListener('focus', () => {
+    wrapEl?.classList.add('is-writing');
+    setPaperFullscreen(true);
+  });
   letterInput.addEventListener('blur', () => wrapEl?.classList.remove('is-writing'));
   nameInput?.addEventListener('input', updateWritingFeedback);
   locationInput?.addEventListener('input', updateWritingFeedback);
 }
+
+paperToggleBtn?.addEventListener('click', () => {
+  const isOpen = paperSheet?.classList.contains('is-fullscreen');
+  setPaperFullscreen(!isOpen);
+  if (!isOpen) letterInput?.focus();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && paperSheet?.classList.contains('is-fullscreen')) {
+    setPaperFullscreen(false);
+    letterInput?.blur();
+  }
+});
 
 const params = new URLSearchParams(window.location.search);
 let attempt = params.get('attempt');
@@ -201,6 +239,7 @@ form.addEventListener('input', () => { attempt = null; });
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  setPaperFullscreen(false);
   attempt ??= crypto.randomUUID();
   const payload = Object.fromEntries(new FormData(form));
   payload.permission_to_share = Boolean(payload.permission_to_share);

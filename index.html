@@ -307,12 +307,78 @@
       box-shadow: 0 16px 38px rgba(183, 138, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
+    .paper-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
     .paper-sheet label {
       color: #2c1e4a;
       font-family: "Kalam", Georgia, cursive;
       font-size: 20px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 0;
+    }
+
+    .paper-toggle-btn {
+      border: 1px solid rgba(94, 53, 177, 0.25);
+      background: rgba(124, 77, 255, 0.08);
+      color: #4d2e82;
+      font-family: "DM Sans", sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .paper-toggle-btn:hover {
+      background: rgba(124, 77, 255, 0.16);
+    }
+
+    .paper-sheet.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      border-radius: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      padding: 20px max(20px, calc(50% - 340px)) 18px max(52px, calc(50% - 340px));
+      border: none;
+      animation: expandPaper 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .paper-sheet.is-fullscreen::before {
+      left: max(36px, calc(50% - 356px));
+    }
+
+    .paper-sheet.is-fullscreen textarea {
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+      resize: none;
+    }
+
+    @keyframes expandPaper {
+      from { opacity: 0.7; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 720px) {
+      .paper-sheet.is-fullscreen {
+        padding: 16px 16px 14px 48px;
+      }
+      .paper-sheet.is-fullscreen::before {
+        left: 34px;
+      }
     }
 
     textarea {
@@ -535,8 +601,12 @@
           <input id="checkout_email" name="checkout_email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
         </div>
 
-        <div class="paper-sheet">
-          <label for="letter">Dear BTS, or Dear Purple Sky,</label>
+        <span id="paperAnchor" hidden></span>
+        <div class="paper-sheet" id="paperSheet">
+          <div class="paper-sheet-head">
+            <label for="letter">Dear BTS, or Dear Purple Sky,</label>
+            <button type="button" id="paperToggleBtn" class="paper-toggle-btn">⤢ Expand Paper</button>
+          </div>
           <textarea
             id="letter"
             name="message"
