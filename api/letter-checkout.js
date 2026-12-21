@@ -3,6 +3,11 @@ import Stripe from "stripe";
 
 const LETTER_PRICE_CENTS = 799;
 const BOOKING_HOUR_CENTS = 800;
+const GIFT_TIERS = {
+  10: { cents: 1000, label: "Warm Holiday Cocoa ($10)" },
+  20: { cents: 2000, label: "Purple Sky Candle ($20)" },
+  50: { cents: 5000, label: "Christmas Miracle Blessing ($50)" },
+};
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CHUNK_SIZE = 500;
@@ -48,7 +53,7 @@ async function sendNotification(session) {
   }
 
   const meta = session.metadata || {};
-  const kind = meta.kind === "booking" ? "booking" : "letter";
+  const kind = meta.kind === "booking" ? "booking" : meta.kind === "gift" ? "gift" : "letter";
   const senderName = meta.name || "Anonymous";
   const senderLoc = meta.location || "Not provided";
   const senderEmail = meta.email || session.customer_details?.email || session.customer_email || "Not provided";
@@ -58,7 +63,23 @@ async function sendNotification(session) {
   let subject;
   let textBody;
 
-  if (kind === "booking") {
+  if (kind === "gift") {
+    const giftLabel = meta.gift_label || `Christmas Gift ($${amountUsd})`;
+    subject = `New Christmas Gift ($${amountUsd}) — ${senderName}`;
+    textBody = [
+      "New Christmas Gift — Purple Sky Comfort",
+      "=======================================",
+      `Name / Nickname: ${senderName}`,
+      `Age & Location:  ${senderLoc}`,
+      `Email:           ${senderEmail}`,
+      `Gift Selected:   ${giftLabel}`,
+      `Amount Paid:     $${amountUsd} USD`,
+      "",
+      "Holiday Note:",
+      "-------------",
+      message || "(No extra note provided)",
+    ].join("\n");
+  } else if (kind === "booking") {
     const hours = meta.hours || "1";
     const when = meta.preferred_time || "Flexible";
     const method = meta.call_method || "Video / Voice Call";
@@ -158,9 +179,10 @@ export default async function handler(req, res) {
         session.metadata?.attempt === attempt
       ) {
         await sendNotification(session);
+        const k = session.metadata?.kind;
         return res.status(200).json({
           state: "received",
-          kind: session.metadata?.kind === "booking" ? "booking" : "letter",
+          kind: k === "booking" ? "booking" : k === "gift" ? "gift" : "letter",
         });
       }
 
@@ -186,7 +208,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Unsupported action." });
   }
 
-  const kind = body.kind === "booking" ? "booking" : "letter";
+  const kind = body.kind === "booking" ? "booking" : body.kind === "gift" ? "gift" : "letter";
   const name = String(body.name || "").trim().slice(0, 120);
   const location = String(body.location || "").trim().slice(0, 160);
   const checkoutEmail = String(body.checkout_email || "").trim().slice(0, 254);
@@ -196,6 +218,49 @@ export default async function handler(req, res) {
   }
 
   const origin = getOrigin(req);
+
+  if (kind === "gift") {
+    const tierKey = Number(body.gift_tier || 20);
+    const tier = GIFT_TIERS[tierKey] || GIFT_TIERS[20];
+    const note = String(body.message || "").trim().slice(0, 10000);
+
+    try {
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        customer_email: checkoutEmail,
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: "usd",
+              unit_amount: tier.cents,
+              product_data: {
+                name: `Purple Sky Comfort — ${tier.label}`,
+                description: "Christmas gift for Purple Sky Comfort",
+              },
+            },
+          },
+        ],
+        metadata: {
+          kind: "gift",
+          attempt,
+          expected_cents: String(tier.cents),
+          gift_label: tier.label,
+          name,
+          location,
+          email: checkoutEmail,
+          ...packMessageMetadata(note),
+        },
+        success_url: `${origin}/?checkout=confirm&kind=gift&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}/?checkout=cancel&kind=gift&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
+      });
+
+      return res.status(200).json({ url: session.url, session_id: session.id, state: "pending" });
+    } catch (err) {
+      console.error("Stripe gift create error:", err.message || err);
+      return res.status(500).json({ error: "Unable to start gift checkout. Please try again." });
+    }
+  }
 
   if (kind === "booking") {
     const hoursRaw = Number(body.hours || 1);

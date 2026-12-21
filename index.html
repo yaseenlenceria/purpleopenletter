@@ -227,8 +227,8 @@
 
     .mode-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-bottom: 22px;
       padding: 5px;
       background: #f3ece0;
@@ -239,14 +239,75 @@
     .mode-tab {
       border: none;
       border-radius: 9px;
-      padding: 11px 12px;
-      font-size: 14.5px;
+      padding: 10px 8px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--ink-soft);
       background: transparent;
       box-shadow: none;
       cursor: pointer;
       transition: background 0.18s, color 0.18s;
+    }
+
+    @media (max-width: 560px) {
+      .mode-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .gift-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gift-card {
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 12px;
+      color: var(--ink);
+      font-weight: 500;
+      box-shadow: none;
+      transition: border-color 0.2s, background 0.2s, transform 0.12s;
+    }
+
+    .gift-card:hover {
+      filter: none;
+      border-color: #c4b5fd;
+    }
+
+    .gift-card.active {
+      border-color: var(--accent);
+      background: #f8f5ff;
+      box-shadow: 0 4px 14px rgba(124, 77, 255, 0.14);
+    }
+
+    .gift-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-bottom: 3px;
+    }
+
+    .gift-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .gift-desc {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      line-height: 1.35;
     }
 
     .mode-tab:hover {
@@ -434,7 +495,8 @@
 
       <div class="mode-tabs" role="tablist" aria-label="Choose what you would like to do">
         <button type="button" class="mode-tab active" id="tabLetter" role="tab" aria-selected="true">✉️ Open Letter ($7.99)</button>
-        <button type="button" class="mode-tab" id="tabBooking" role="tab" aria-selected="false">☕ Tea &amp; Talk Listener ($8/hr)</button>
+        <button type="button" class="mode-tab" id="tabBooking" role="tab" aria-selected="false">☕ Tea &amp; Talk ($8/hr)</button>
+        <button type="button" class="mode-tab" id="tabGift" role="tab" aria-selected="false">🎄 Christmas Gift</button>
       </div>
 
       <h1 id="pageTitle">Your Words Will Be Heard</h1>
@@ -483,6 +545,27 @@
             <div class="field-group">
               <label for="preferred_time">Preferred Day, Time &amp; Time Zone</label>
               <input id="preferred_time" name="preferred_time" type="text" maxlength="200" placeholder="e.g. Saturday 4:00 PM EST, or any evening" />
+            </div>
+          </div>
+
+          <div id="giftFields" hidden>
+            <label>Choose a Christmas Gift</label>
+            <div class="gift-grid" role="radiogroup" aria-label="Christmas Gift Options">
+              <button type="button" class="gift-card" data-tier="10">
+                <div class="gift-price">$10</div>
+                <div class="gift-name">☕ Warm Holiday Cocoa</div>
+                <div class="gift-desc">A cozy holiday thank-you to keep the channel smiling.</div>
+              </button>
+              <button type="button" class="gift-card active" data-tier="20">
+                <div class="gift-price">$20</div>
+                <div class="gift-name">🕯️ Purple Sky Candle</div>
+                <div class="gift-desc">Helps create more Silver ARMY stories &amp; comfort videos.</div>
+              </button>
+              <button type="button" class="gift-card" data-tier="50">
+                <div class="gift-price">$50</div>
+                <div class="gift-name">🎁 Christmas Blessing</div>
+                <div class="gift-desc">A generous holiday gift supporting me &amp; my grandma.</div>
+              </button>
             </div>
           </div>
 
