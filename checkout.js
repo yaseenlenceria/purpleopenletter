@@ -265,7 +265,7 @@ form.addEventListener('submit', async (event) => {
     showStatus('err', error.message || 'Checkout is temporarily unavailable. Please try again.', true);
   } finally {
     fields.disabled = false;
-    submitButton.textContent = 'Send Open Letter 💜 ($7.99)';
+    submitButton.textContent = 'Send Christmas Letter 💜 ($7.99)';
   }
 });
 
