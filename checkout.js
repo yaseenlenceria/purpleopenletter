@@ -112,7 +112,7 @@ form.addEventListener('submit', async (event) => {
     showStatus('err', error.message || 'Checkout is temporarily unavailable. Please try again.', true);
   } finally {
     fields.disabled = false;
-    submitButton.textContent = 'Send My Letter With Love 💜 ($7.99)';
+    submitButton.textContent = 'Send My Heart & Open Letter 💜 ($7.99)';
   }
 });
 
