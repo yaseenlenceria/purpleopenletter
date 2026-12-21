@@ -1,7 +1,9 @@
 import { Resend } from "resend";
 import Stripe from "stripe";
 
-const PRICE_CENTS = 799;
+const MIN_PRICE_CENTS = 400;
+const MAX_PRICE_CENTS = 50000;
+const DEFAULT_PRICE_CENTS = 800;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CHUNK_SIZE = 500;
@@ -54,12 +56,12 @@ async function sendLetterNotification(session) {
     meta.share === "1"
       ? "Yes — okay to share anonymously in a Purple Sky Comfort video"
       : "No — private for you to read only";
-  const amountUsd = (PRICE_CENTS / 100).toFixed(2);
+  const amountUsd = ((session.amount_total || 0) / 100).toFixed(2);
   const message = unpackMessageMetadata(meta);
 
   const textBody = [
-    "New Open Letter — Purple Sky Comfort",
-    "====================================",
+    "New Christmas Open Letter",
+    "=========================",
     `Name / Nickname: ${senderName}`,
     `Age & Location:  ${senderLoc}`,
     `Checkout Email:  ${senderEmail}`,
@@ -123,9 +125,10 @@ export default async function handler(req, res) {
 
     try {
       const session = await stripe.checkout.sessions.retrieve(sessionId);
+      const expectedCents = Number(session.metadata?.expected_cents || DEFAULT_PRICE_CENTS);
       if (
         session.payment_status === "paid" &&
-        session.amount_total === PRICE_CENTS &&
+        session.amount_total === expectedCents &&
         session.metadata?.attempt === attempt
       ) {
         await sendLetterNotification(session);
@@ -159,9 +162,14 @@ export default async function handler(req, res) {
   const checkoutEmail = String(body.checkout_email || "").trim().slice(0, 254);
   const message = String(body.message || "").trim().slice(0, 10000);
   const permissionToShare = Boolean(body.permission_to_share);
+  const rawAmount = Number(body.amount_usd ?? 8);
+  const amountCents = Math.round(rawAmount * 100);
 
   if (!EMAIL_RE.test(checkoutEmail)) {
     return res.status(400).json({ error: "Please enter a valid email address." });
+  }
+  if (!Number.isFinite(rawAmount) || amountCents < MIN_PRICE_CENTS || amountCents > MAX_PRICE_CENTS) {
+    return res.status(400).json({ error: "Please choose an amount of at least $4." });
   }
   if (message.length < 3) {
     return res.status(400).json({ error: "Please write your letter before continuing." });
@@ -178,16 +186,17 @@ export default async function handler(req, res) {
           quantity: 1,
           price_data: {
             currency: "usd",
-            unit_amount: PRICE_CENTS,
+            unit_amount: amountCents,
             product_data: {
-              name: "Purple Sky Comfort — Open Letter Submission",
-              description: "Personal open letter read directly by Purple Sky Comfort",
+              name: "Christmas Open Letter",
+              description: "Personal open letter & holiday gift",
             },
           },
         },
       ],
       metadata: {
         attempt,
+        expected_cents: String(amountCents),
         name,
         location,
         email: checkoutEmail,

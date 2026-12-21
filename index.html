@@ -257,7 +257,8 @@
     }
 
     input[type="text"],
-    input[type="email"] {
+    input[type="email"],
+    input[type="number"] {
       width: 100%;
       background: rgba(11, 6, 22, 0.68);
       border: 1px solid rgba(212, 184, 255, 0.24);
@@ -269,6 +270,59 @@
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
       -webkit-appearance: none;
+    }
+
+    .amount-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 184, 255, 0.2);
+    }
+
+    .amount-label-wrap {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f3ebff;
+    }
+
+    .amount-sub {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .amount-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(11, 6, 22, 0.8);
+      border: 1px solid rgba(255, 217, 125, 0.4);
+      border-radius: 10px;
+      padding: 6px 10px;
+      width: 112px;
+      flex-shrink: 0;
+    }
+
+    .amount-dollar {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .amount-input-wrap input[type="number"] {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: none;
     }
 
     input::placeholder { color: rgba(210, 196, 236, 0.52); }
@@ -637,7 +691,18 @@
           </div>
         </div>
 
-        <button type="submit" id="submitBtn" class="submit-btn">Send Christmas Letter 💜 ($7.99)</button>
+        <div class="amount-row">
+          <div class="amount-label-wrap">
+            Choose Your Gift Amount
+            <span class="amount-sub">Minimum $4 (or any amount you like)</span>
+          </div>
+          <div class="amount-input-wrap">
+            <span class="amount-dollar">$</span>
+            <input id="amount_usd" name="amount_usd" type="number" min="4" max="500" step="1" value="8" required />
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">Send Christmas Letter 💜 ($8)</button>
       </fieldset>
     </form>
 

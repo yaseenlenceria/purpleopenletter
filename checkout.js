@@ -13,6 +13,16 @@ const paperAnchor = document.getElementById('paperAnchor');
 const paperToggleBtn = document.getElementById('paperToggleBtn');
 const nameInput = document.getElementById('name');
 const locationInput = document.getElementById('location');
+const amountInput = document.getElementById('amount_usd');
+
+function updateButtonAmount() {
+  const val = Number(amountInput?.value || 8);
+  const shown = Number.isFinite(val) && val >= 4 ? val : 4;
+  submitButton.textContent = `Send Christmas Letter 💜 ($${shown})`;
+}
+
+amountInput?.addEventListener('input', updateButtonAmount);
+updateButtonAmount();
 const moodButtons = document.querySelectorAll('.mood-btn');
 const reassuranceNote = document.getElementById('reassuranceNote');
 
@@ -265,7 +275,7 @@ form.addEventListener('submit', async (event) => {
     showStatus('err', error.message || 'Checkout is temporarily unavailable. Please try again.', true);
   } finally {
     fields.disabled = false;
-    submitButton.textContent = 'Send Christmas Letter 💜 ($7.99)';
+    updateButtonAmount();
   }
 });
 
