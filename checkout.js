@@ -15,11 +15,11 @@ const reassuranceNote = document.getElementById('reassuranceNote');
 
 const MOOD_NOTES = {
   survived:
-    'You survived things that would have broken almost anyone, and you still kept a soft heart. Tell me how BTS and their music helped carry you through.',
+    'You survived things that would have broken almost anyone, and you still kept a soft heart. Pour out how BTS and their music helped carry you through.',
   lonely:
-    'You do not have to hold everything in silence anymore. Write like you are sitting with a kind friend at midnight, because someone truly cares.',
+    'You do not have to hold everything in silence anymore. Write like you are sitting in a warm, quiet room where your voice truly matters.',
   silver:
-    'Whether you found BTS at 17 or 75, your joy and your story belong here. Tell me how they found you and what song still gives you chills.',
+    'Whether you found BTS at 17 or 75, your joy and your story belong here. Share how they found you and which song still gives you chills.',
 };
 
 // Animated twinkling stars + gentle purple sky glow
