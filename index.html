@@ -174,25 +174,26 @@
     }
 
     .mood-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
 
     .mood-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 4px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(212, 184, 255, 0.22);
       border-radius: 999px;
-      padding: 7px 12px;
+      padding: 7px 6px;
       color: var(--text);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: clamp(10.5px, 2.8vw, 12.5px);
       font-weight: 500;
       line-height: 1.2;
+      white-space: nowrap;
       cursor: pointer;
       transition: transform 0.18s ease, border-color 0.2s, background 0.2s;
     }
@@ -325,13 +326,15 @@
 
     .paper-toggle-btn {
       border: 1px solid rgba(94, 53, 177, 0.25);
-      background: rgba(124, 77, 255, 0.08);
+      background: rgba(124, 77, 255, 0.09);
       color: #4d2e82;
       font-family: "DM Sans", sans-serif;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
       transition: background 0.2s, transform 0.15s;
     }
@@ -368,6 +371,15 @@
       resize: none;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      font-size: 18px;
+      line-height: 32px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        rgba(124, 110, 165, 0.24) 31px,
+        rgba(124, 110, 165, 0.24) 32px
+      );
     }
 
     @keyframes expandPaper {
@@ -389,23 +401,23 @@
 
     textarea {
       width: 100%;
-      min-height: 224px;
+      min-height: 182px;
       resize: vertical;
       border: none;
       outline: none;
       font-family: "Kalam", Georgia, cursive;
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 400;
-      line-height: 32px;
+      line-height: 26px;
       padding: 0 4px;
       color: #271a45;
       background-color: transparent;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
-        transparent 31px,
-        rgba(124, 110, 165, 0.24) 31px,
-        rgba(124, 110, 165, 0.24) 32px
+        transparent 25px,
+        rgba(124, 110, 165, 0.22) 25px,
+        rgba(124, 110, 165, 0.22) 26px
       );
       background-position: 0 0;
       background-attachment: local;
@@ -609,7 +621,7 @@
         <div class="paper-sheet" id="paperSheet">
           <div class="paper-sheet-head">
             <label for="letter">Dear BTS, or Dear Purple Sky,</label>
-            <button type="button" id="paperToggleBtn" class="paper-toggle-btn">⤢ Expand Paper</button>
+            <button type="button" id="paperToggleBtn" class="paper-toggle-btn">⤢ Expand</button>
           </div>
           <textarea
             id="letter"

@@ -82,7 +82,6 @@ moodButtons.forEach((btn) => {
     if (reassuranceNote && MOOD_NOTES[key]) {
       reassuranceNote.textContent = MOOD_NOTES[key];
     }
-    letterInput?.focus();
   });
 });
 
@@ -125,11 +124,11 @@ function setPaperFullscreen(open) {
     }
     paperSheet.classList.add('is-fullscreen');
     document.body.style.overflow = 'hidden';
-    paperToggleBtn.textContent = 'Done Writing ✓';
+    paperToggleBtn.textContent = 'Done ✓';
   } else {
     paperSheet.classList.remove('is-fullscreen');
     document.body.style.overflow = '';
-    paperToggleBtn.textContent = '⤢ Expand Paper';
+    paperToggleBtn.textContent = '⤢ Expand';
     if (paperAnchor && paperAnchor.parentNode) {
       paperAnchor.parentNode.insertBefore(paperSheet, paperAnchor.nextSibling);
     }
