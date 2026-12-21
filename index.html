@@ -198,6 +198,59 @@
       box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.14);
     }
 
+    select {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--ink);
+      font-size: 16px;
+      padding: 12px 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.14);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 22px;
+      padding: 5px;
+      background: #f3ece0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      border: none;
+      border-radius: 9px;
+      padding: 11px 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .mode-tab:hover {
+      filter: none;
+      color: var(--ink);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--accent-dark);
+      box-shadow: 0 2px 8px rgba(43, 33, 58, 0.12);
+    }
+
     .field-group {
       margin-bottom: 16px;
     }
@@ -338,8 +391,13 @@
         <span class="date-stamp">Read Personally With Care</span>
       </div>
 
-      <h1>Your Words Will Be Heard</h1>
-      <p class="subtitle">
+      <div class="mode-tabs" role="tablist" aria-label="Choose what you would like to do">
+        <button type="button" class="mode-tab active" id="tabLetter" role="tab" aria-selected="true">✉️ Open Letter ($7.99)</button>
+        <button type="button" class="mode-tab" id="tabBooking" role="tab" aria-selected="false">🕰️ Book 1-on-1 ($8/hr)</button>
+      </div>
+
+      <h1 id="pageTitle">Your Words Will Be Heard</h1>
+      <p class="subtitle" id="pageSubtitle">
         Some feelings are too heavy to carry alone, and too precious to leave unspoken. Whether it is a quiet night BTS carried you through, a thank you to all seven, or something you have never told anyone out loud, write it down here. <strong>I personally read every single word with my whole heart.</strong>
       </p>
 
@@ -357,11 +415,37 @@
           </div>
 
           <div class="field-group">
-            <label for="checkout_email">Your Email (for your receipt)</label>
+            <label for="checkout_email">Your Email (for your receipt &amp; confirmation)</label>
             <input id="checkout_email" name="checkout_email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
           </div>
 
-          <label for="letter">Dear BTS, or Dear Purple Sky,</label>
+          <div id="bookingFields" hidden>
+            <div class="row">
+              <div>
+                <label for="hours">How Long Would You Like?</label>
+                <select id="hours" name="hours">
+                  <option value="1">1 Hour ($8)</option>
+                  <option value="2">2 Hours ($16)</option>
+                  <option value="3">3 Hours ($24)</option>
+                </select>
+              </div>
+              <div>
+                <label for="call_method">How Should We Connect?</label>
+                <select id="call_method" name="call_method">
+                  <option value="Video Call (Google Meet / Zoom)">Video Call (Google Meet / Zoom)</option>
+                  <option value="Voice Call">Voice Call</option>
+                  <option value="Live Text Chat">Live Text Chat</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="preferred_time">Preferred Day, Time &amp; Time Zone</label>
+              <input id="preferred_time" name="preferred_time" type="text" maxlength="200" placeholder="e.g. Saturday 4:00 PM EST, or any evening" />
+            </div>
+          </div>
+
+          <label for="letter" id="letterLabel">Dear BTS, or Dear Purple Sky,</label>
           <textarea
             id="letter"
             name="message"
@@ -371,7 +455,7 @@
           ></textarea>
           <div class="char-row"><span id="charCount">0</span> / 10,000</div>
 
-          <label class="checkbox-wrap">
+          <label class="checkbox-wrap" id="shareWrap">
             <input type="checkbox" name="permission_to_share" value="Yes, okay to share anonymously" />
             <span>You may share my letter anonymously in a Purple Sky Comfort video so others feel less alone (leave unchecked to keep it purely between us).</span>
           </label>

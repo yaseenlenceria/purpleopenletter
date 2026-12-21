@@ -1,7 +1,8 @@
 import { Resend } from "resend";
 import Stripe from "stripe";
 
-const PRICE_CENTS = 799;
+const LETTER_PRICE_CENTS = 799;
+const BOOKING_HOUR_CENTS = 800;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CHUNK_SIZE = 500;
@@ -37,7 +38,7 @@ function unpackMessageMetadata(metadata) {
   return out;
 }
 
-async function sendLetterNotification(session) {
+async function sendNotification(session) {
   const apiKey = process.env.RESEND_API_KEY;
   const notifyEmail = process.env.NOTIFY_EMAIL;
   const fromEmail = process.env.RESEND_FROM || "onboarding@resend.dev";
@@ -47,40 +48,67 @@ async function sendLetterNotification(session) {
   }
 
   const meta = session.metadata || {};
+  const kind = meta.kind === "booking" ? "booking" : "letter";
   const senderName = meta.name || "Anonymous";
   const senderLoc = meta.location || "Not provided";
   const senderEmail = meta.email || session.customer_details?.email || session.customer_email || "Not provided";
-  const shareChoice =
-    meta.share === "1"
-      ? "Yes — okay to share anonymously in a Purple Sky Comfort video"
-      : "No — private for you to read only";
-  const amountUsd = (PRICE_CENTS / 100).toFixed(2);
+  const amountUsd = ((session.amount_total || 0) / 100).toFixed(2);
   const message = unpackMessageMetadata(meta);
 
-  const textBody = [
-    "New Open Letter — Purple Sky Comfort",
-    "====================================",
-    `Name / Nickname: ${senderName}`,
-    `Age & Location:  ${senderLoc}`,
-    `Checkout Email:  ${senderEmail}`,
-    `Amount Paid:     $${amountUsd} USD`,
-    `Sharing Choice:  ${shareChoice}`,
-    "",
-    "Letter:",
-    "-------",
-    message,
-  ].join("\n");
+  let subject;
+  let textBody;
+
+  if (kind === "booking") {
+    const hours = meta.hours || "1";
+    const when = meta.preferred_time || "Flexible";
+    const method = meta.call_method || "Video / Voice Call";
+    subject = `New 1-on-1 Booking ($${amountUsd} • ${hours} hr) — ${senderName}`;
+    textBody = [
+      "New 1-on-1 Booking — Purple Sky Comfort",
+      "======================================",
+      `Name / Nickname: ${senderName}`,
+      `Age & Location:  ${senderLoc}`,
+      `Email:           ${senderEmail}`,
+      `Duration:        ${hours} hour(s)`,
+      `Amount Paid:     $${amountUsd} USD`,
+      `Preferred Time:  ${when}`,
+      `Call Method:     ${method}`,
+      "",
+      "Notes / What They Would Like to Talk About:",
+      "-------------------------------------------",
+      message || "(No extra notes provided)",
+    ].join("\n");
+  } else {
+    const shareChoice =
+      meta.share === "1"
+        ? "Yes — okay to share anonymously in a Purple Sky Comfort video"
+        : "No — private for you to read only";
+    subject = `New Open Letter ($${amountUsd}) — ${senderName}`;
+    textBody = [
+      "New Open Letter — Purple Sky Comfort",
+      "====================================",
+      `Name / Nickname: ${senderName}`,
+      `Age & Location:  ${senderLoc}`,
+      `Checkout Email:  ${senderEmail}`,
+      `Amount Paid:     $${amountUsd} USD`,
+      `Sharing Choice:  ${shareChoice}`,
+      "",
+      "Letter:",
+      "-------",
+      message,
+    ].join("\n");
+  }
 
   const resend = new Resend(apiKey);
   const { error } = await resend.emails.send(
     {
       from: fromEmail,
       to: notifyEmail,
-      subject: `New Open Letter ($${amountUsd}) — ${senderName}`,
+      subject,
       text: textBody,
     },
     {
-      idempotencyKey: `purple-sky-letter-${session.id}`,
+      idempotencyKey: `purple-sky-${kind}-${session.id}`,
     },
   );
 
@@ -123,13 +151,17 @@ export default async function handler(req, res) {
 
     try {
       const session = await stripe.checkout.sessions.retrieve(sessionId);
+      const expectedCents = Number(session.metadata?.expected_cents || LETTER_PRICE_CENTS);
       if (
         session.payment_status === "paid" &&
-        session.amount_total === PRICE_CENTS &&
+        session.amount_total === expectedCents &&
         session.metadata?.attempt === attempt
       ) {
-        await sendLetterNotification(session);
-        return res.status(200).json({ state: "received" });
+        await sendNotification(session);
+        return res.status(200).json({
+          state: "received",
+          kind: session.metadata?.kind === "booking" ? "booking" : "letter",
+        });
       }
 
       if (action === "cancel" || session.status === "expired") {
@@ -154,20 +186,75 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Unsupported action." });
   }
 
+  const kind = body.kind === "booking" ? "booking" : "letter";
   const name = String(body.name || "").trim().slice(0, 120);
   const location = String(body.location || "").trim().slice(0, 160);
   const checkoutEmail = String(body.checkout_email || "").trim().slice(0, 254);
-  const message = String(body.message || "").trim().slice(0, 10000);
-  const permissionToShare = Boolean(body.permission_to_share);
 
   if (!EMAIL_RE.test(checkoutEmail)) {
     return res.status(400).json({ error: "Please enter a valid email address." });
   }
+
+  const origin = getOrigin(req);
+
+  if (kind === "booking") {
+    const hoursRaw = Number(body.hours || 1);
+    const hours = Number.isInteger(hoursRaw) && hoursRaw >= 1 && hoursRaw <= 4 ? hoursRaw : 1;
+    const expectedCents = hours * BOOKING_HOUR_CENTS;
+    const preferredTime = String(body.preferred_time || "").trim().slice(0, 200);
+    const callMethod = String(body.call_method || "Video Call").trim().slice(0, 80);
+    const notes = String(body.message || "").trim().slice(0, 10000);
+
+    if (preferredTime.length < 2) {
+      return res.status(400).json({ error: "Please share your preferred day and time." });
+    }
+
+    try {
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        customer_email: checkoutEmail,
+        line_items: [
+          {
+            quantity: hours,
+            price_data: {
+              currency: "usd",
+              unit_amount: BOOKING_HOUR_CENTS,
+              product_data: {
+                name: "Purple Sky Comfort — 1-on-1 Time ($8/hr)",
+                description: `${hours} hour(s) private 1-on-1 conversation with Purple Sky Comfort`,
+              },
+            },
+          },
+        ],
+        metadata: {
+          kind: "booking",
+          attempt,
+          expected_cents: String(expectedCents),
+          hours: String(hours),
+          name,
+          location,
+          email: checkoutEmail,
+          preferred_time: preferredTime,
+          call_method: callMethod,
+          ...packMessageMetadata(notes),
+        },
+        success_url: `${origin}/?checkout=confirm&kind=booking&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}/?checkout=cancel&kind=booking&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
+      });
+
+      return res.status(200).json({ url: session.url, session_id: session.id, state: "pending" });
+    } catch (err) {
+      console.error("Stripe booking create error:", err.message || err);
+      return res.status(500).json({ error: "Unable to start booking checkout. Please try again." });
+    }
+  }
+
+  const message = String(body.message || "").trim().slice(0, 10000);
+  const permissionToShare = Boolean(body.permission_to_share);
+
   if (message.length < 3) {
     return res.status(400).json({ error: "Please write your letter before continuing." });
   }
-
-  const origin = getOrigin(req);
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -178,7 +265,7 @@ export default async function handler(req, res) {
           quantity: 1,
           price_data: {
             currency: "usd",
-            unit_amount: PRICE_CENTS,
+            unit_amount: LETTER_PRICE_CENTS,
             product_data: {
               name: "Purple Sky Comfort — Open Letter Submission",
               description: "Personal open letter read directly by Purple Sky Comfort",
@@ -187,15 +274,17 @@ export default async function handler(req, res) {
         },
       ],
       metadata: {
+        kind: "letter",
         attempt,
+        expected_cents: String(LETTER_PRICE_CENTS),
         name,
         location,
         email: checkoutEmail,
         share: permissionToShare ? "1" : "0",
         ...packMessageMetadata(message),
       },
-      success_url: `${origin}/?checkout=confirm&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/?checkout=cancel&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${origin}/?checkout=confirm&kind=letter&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/?checkout=cancel&kind=letter&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
     });
 
     return res.status(200).json({ url: session.url, session_id: session.id, state: "pending" });

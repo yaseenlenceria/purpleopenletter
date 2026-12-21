@@ -5,13 +5,69 @@ const retryButton = document.getElementById('retryBtn');
 const statusBox = document.getElementById('statusBox');
 const letterInput = document.getElementById('letter');
 const charCount = document.getElementById('charCount');
+const tabLetter = document.getElementById('tabLetter');
+const tabBooking = document.getElementById('tabBooking');
+const bookingFields = document.getElementById('bookingFields');
+const shareWrap = document.getElementById('shareWrap');
+const pageTitle = document.getElementById('pageTitle');
+const pageSubtitle = document.getElementById('pageSubtitle');
+const letterLabel = document.getElementById('letterLabel');
+const hoursSelect = document.getElementById('hours');
+const preferredTimeInput = document.getElementById('preferred_time');
+
 const params = new URLSearchParams(window.location.search);
+let mode = params.get('kind') === 'booking' ? 'booking' : 'letter';
 
 if (letterInput && charCount) {
   letterInput.addEventListener('input', () => {
     charCount.textContent = String(letterInput.value.length);
   });
 }
+
+function updateSubmitLabel() {
+  if (mode === 'booking') {
+    const hrs = Number(hoursSelect?.value || 1);
+    const total = hrs * 8;
+    submitButton.textContent = `Book My 1-on-1 Time With Love 💜 ($${total})`;
+  } else {
+    submitButton.textContent = 'Send My Heart & Open Letter 💜 ($7.99)';
+  }
+}
+
+function setMode(nextMode) {
+  mode = nextMode;
+  const isBooking = mode === 'booking';
+  tabLetter.classList.toggle('active', !isBooking);
+  tabBooking.classList.toggle('active', isBooking);
+  tabLetter.setAttribute('aria-selected', String(!isBooking));
+  tabBooking.setAttribute('aria-selected', String(isBooking));
+  bookingFields.hidden = !isBooking;
+  shareWrap.hidden = isBooking;
+  preferredTimeInput.required = isBooking;
+  letterInput.required = !isBooking;
+
+  if (isBooking) {
+    pageTitle.textContent = 'Book 1-on-1 Time With Me';
+    pageSubtitle.innerHTML =
+      'Sometimes you just want a real, caring person to sit with you and listen. Book a warm private hour for <strong>$8/hour</strong>, and I will email you right away to confirm our call.';
+    letterLabel.textContent = 'What would you like to talk about? (optional)';
+    letterInput.placeholder =
+      'Share anything on your mind, whether it is your favorite BTS memories, life stories, or just needing warm company...';
+  } else {
+    pageTitle.textContent = 'Your Words Will Be Heard';
+    pageSubtitle.innerHTML =
+      'Some feelings are too heavy to carry alone, and too precious to leave unspoken. Whether it is a quiet night BTS carried you through, a thank you to all seven, or something you have never told anyone out loud, write it down here. <strong>I personally read every single word with my whole heart.</strong>';
+    letterLabel.textContent = 'Dear BTS, or Dear Purple Sky,';
+    letterInput.placeholder =
+      'Take a deep breath and let your heart speak... Tell me what their music means to you, what you have been carrying, or what you wish they could hear tonight.';
+  }
+  updateSubmitLabel();
+}
+
+tabLetter?.addEventListener('click', () => setMode('letter'));
+tabBooking?.addEventListener('click', () => setMode('booking'));
+hoursSelect?.addEventListener('change', updateSubmitLabel);
+
 let attempt = params.get('attempt');
 let action = params.get('checkout');
 let sessionId = params.get('session_id') || (attempt ? localStorage.getItem(`ps_session_${attempt}`) : null);
@@ -47,12 +103,19 @@ function clearReturn() {
   sessionId = null;
 }
 
-function displayResult(state) {
+function displayResult(state, returnedKind) {
   retryButton.hidden = true;
+  const activeKind = returnedKind || mode;
   if (state === 'received') {
     form.reset();
     form.hidden = true;
-    showStatus('ok', 'Payment confirmed. Thank you for trusting us with your words. Your letter has been received. 💜', true);
+    showStatus(
+      'ok',
+      activeKind === 'booking'
+        ? 'Booking confirmed! Thank you so much. I have received your request and will email you shortly to confirm our time together. 💜'
+        : 'Payment confirmed. Thank you for trusting us with your words. Your letter has been received. 💜',
+      true,
+    );
     return;
   }
   if (state === 'expired') {
@@ -60,9 +123,13 @@ function displayResult(state) {
     clearReturn();
     form.hidden = false;
     fields.disabled = false;
-    showStatus('err', cancelled
-      ? 'Checkout was canceled. Your letter was not submitted. You can write a new letter below.'
-      : 'This checkout is no longer available. Check your Stripe receipt before starting another payment.', true);
+    showStatus(
+      'err',
+      cancelled
+        ? 'Checkout was canceled. Nothing was submitted. You can edit and try again below.'
+        : 'This checkout is no longer available. Check your Stripe receipt before starting another payment.',
+      true,
+    );
     return;
   }
   form.hidden = true;
@@ -75,10 +142,11 @@ async function checkReturn() {
   retryButton.hidden = true;
   showStatus('pending', action === 'cancel' ? 'Closing checkout…' : 'Checking your payment…');
   try {
-    displayResult((await checkout({ attempt, action, session_id: sessionId })).state);
+    const res = await checkout({ attempt, action, session_id: sessionId });
+    displayResult(res.state, res.kind);
   } catch {
     retryButton.hidden = false;
-    showStatus('err', 'We couldn’t check your payment. Please check again before paying or submitting another letter.', true);
+    showStatus('err', 'We couldn’t check your payment. Please check again before paying again.', true);
   }
 }
 
@@ -88,10 +156,11 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   attempt ??= crypto.randomUUID();
   const payload = Object.fromEntries(new FormData(form));
+  payload.kind = mode;
   payload.permission_to_share = Boolean(payload.permission_to_share);
   fields.disabled = true;
-  submitButton.textContent = 'Preparing Your Letter…';
-  showStatus('pending', 'Opening your secure letter checkout…');
+  submitButton.textContent = mode === 'booking' ? 'Preparing Your Booking…' : 'Preparing Your Letter…';
+  showStatus('pending', 'Opening your secure checkout…');
 
   try {
     const result = await checkout({ ...payload, action: 'start', attempt });
@@ -105,19 +174,20 @@ form.addEventListener('submit', async (event) => {
     }
     if (result.state === 'pending') {
       action = 'confirm';
-      history.replaceState(null, '', `?checkout=confirm&attempt=${attempt}${sessionId ? `&session_id=${sessionId}` : ''}`);
+      history.replaceState(null, '', `?checkout=confirm&kind=${mode}&attempt=${attempt}${sessionId ? `&session_id=${sessionId}` : ''}`);
     }
-    displayResult(result.state);
+    displayResult(result.state, mode);
   } catch (error) {
     showStatus('err', error.message || 'Checkout is temporarily unavailable. Please try again.', true);
   } finally {
     fields.disabled = false;
-    submitButton.textContent = 'Send My Heart & Open Letter 💜 ($7.99)';
+    updateSubmitLabel();
   }
 });
 
 retryButton.addEventListener('click', checkReturn);
 
+setMode(mode);
 if (attempt && ['confirm', 'cancel'].includes(action)) {
   checkReturn();
 } else {
