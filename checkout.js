@@ -7,17 +7,86 @@ const letterInput = document.getElementById('letter');
 const charCount = document.getElementById('charCount');
 const writingWhisper = document.getElementById('writingWhisper');
 const liveSignature = document.getElementById('liveSignature');
-const paperEl = document.querySelector('.paper');
+const wrapEl = document.querySelector('.wrap');
 const nameInput = document.getElementById('name');
 const locationInput = document.getElementById('location');
+const moodButtons = document.querySelectorAll('.mood-btn');
+const reassuranceNote = document.getElementById('reassuranceNote');
 
-const params = new URLSearchParams(window.location.search);
+const MOOD_NOTES = {
+  survived:
+    'You survived things that would have broken almost anyone, and you still kept a soft heart. Tell me how BTS and their music helped carry you through.',
+  lonely:
+    'You do not have to hold everything in silence anymore. Write like you are sitting with a kind friend at midnight, because someone truly cares.',
+  silver:
+    'Whether you found BTS at 17 or 75, your joy and your story belong here. Tell me how they found you and what song still gives you chills.',
+};
+
+// Animated twinkling stars + gentle purple sky glow
+(function initSky() {
+  const canvas = document.getElementById('skyCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h;
+  const stars = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 70; i++) {
+    stars.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.9 + 0.5,
+      vy: Math.random() * 0.25 + 0.08,
+      vx: (Math.random() - 0.5) * 0.14,
+      alpha: Math.random() * 0.65 + 0.2,
+      gold: i % 5 === 0,
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+
+  function frame(t) {
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars) {
+      s.y += s.vy;
+      s.x += s.vx;
+      if (s.y > h + 4) { s.y = -4; s.x = Math.random() * w; }
+      if (s.x > w + 4) s.x = -4;
+      if (s.x < -4) s.x = w + 4;
+      const pulse = 0.65 + 0.35 * Math.sin(t * 0.002 + s.phase);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.gold
+        ? `rgba(255, 217, 125, ${s.alpha * pulse})`
+        : `rgba(232, 214, 255, ${s.alpha * pulse})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+moodButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    moodButtons.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const key = btn.dataset.mood;
+    if (reassuranceNote && MOOD_NOTES[key]) {
+      reassuranceNote.textContent = MOOD_NOTES[key];
+    }
+    letterInput?.focus();
+  });
+});
 
 function updateWritingFeedback() {
   if (!letterInput || !charCount) return;
   const len = letterInput.value.trim().length;
   charCount.textContent = String(letterInput.value.length);
-  letterInput.classList.toggle('has-text', len > 0);
 
   if (writingWhisper) {
     if (len === 0) {
@@ -47,12 +116,13 @@ function updateWritingFeedback() {
 
 if (letterInput && charCount) {
   letterInput.addEventListener('input', updateWritingFeedback);
-  letterInput.addEventListener('focus', () => paperEl?.classList.add('is-writing'));
-  letterInput.addEventListener('blur', () => paperEl?.classList.remove('is-writing'));
+  letterInput.addEventListener('focus', () => wrapEl?.classList.add('is-writing'));
+  letterInput.addEventListener('blur', () => wrapEl?.classList.remove('is-writing'));
   nameInput?.addEventListener('input', updateWritingFeedback);
   locationInput?.addEventListener('input', updateWritingFeedback);
 }
 
+const params = new URLSearchParams(window.location.search);
 let attempt = params.get('attempt');
 let action = params.get('checkout');
 let sessionId = params.get('session_id') || (attempt ? localStorage.getItem(`ps_session_${attempt}`) : null);

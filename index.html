@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <title>Purple Sky Open Letter</title>
+  <title>Purple Sky Open Letter 💜</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -17,180 +17,243 @@
   </script>
   <style>
     :root {
-      --desk-top: #181028;
-      --desk-bottom: #26183f;
-      --board: #4a3525;
-      --board-edge: #362519;
-      --paper: #fdfaf3;
-      --paper-line: rgba(139, 114, 168, 0.16);
-      --ink: #2b213a;
-      --ink-soft: #64567a;
-      --accent: #7c4dff;
-      --accent-dark: #5e35b1;
-      --border: #e5dccb;
+      --bg-1: #090514;
+      --bg-2: #170b2e;
+      --bg-3: #28134a;
+      --glass: rgba(24, 13, 48, 0.76);
+      --glass-border: rgba(212, 184, 255, 0.24);
+      --text: #faf6ff;
+      --muted: #d2c4ec;
+      --gold: #ffd97d;
+      --purple: #b78aff;
+      --purple-strong: #8b5cf6;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
       background:
-        radial-gradient(circle at 20% 10%, rgba(167, 139, 250, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 80% 90%, rgba(124, 77, 255, 0.18) 0%, transparent 45%),
-        linear-gradient(180deg, var(--desk-top), var(--desk-bottom));
+        radial-gradient(circle at 50% 0%, rgba(167, 114, 255, 0.28) 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding: 46px 14px 48px;
+      padding: 34px 14px 52px;
       line-height: 1.6;
-    }
-
-    .clipboard {
+      overflow-x: hidden;
       position: relative;
+    }
+
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 660px;
-      background: linear-gradient(180deg, var(--board), var(--board-edge));
-      border-radius: 22px;
-      padding: 26px 14px 16px;
-      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
     }
 
-    .clip {
-      position: absolute;
-      top: -20px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 164px;
-      height: 38px;
-      background: linear-gradient(180deg, #e7dfd0, #b8ab96 55%, #998b76);
-      border-radius: 10px 10px 14px 14px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 36px 30px 30px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      animation: cardEntrance 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      overflow: hidden;
     }
 
-    .clip::before {
+    .wrap::before {
       content: "";
       position: absolute;
-      top: -12px;
-      width: 44px;
-      height: 16px;
-      border: 4px solid #cfc4b0;
-      border-bottom: none;
-      border-radius: 22px 22px 0 0;
+      inset: -40% -20%;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(183, 138, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(255, 217, 125, 0.08), transparent 45%);
+      animation: auroraDrift 12s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: -1;
     }
 
-    .clip-dot {
-      width: 42px;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(54, 37, 25, 0.32);
+    .wrap.is-writing {
+      border-color: rgba(255, 217, 125, 0.42);
+      box-shadow: 0 28px 85px rgba(124, 77, 255, 0.32), 0 0 0 1px rgba(255, 217, 125, 0.25);
     }
 
-    .paper {
-      background: var(--paper);
-      border-radius: 12px;
-      padding: 36px 32px 30px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-      border: 1px solid #ede4d3;
-      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .paper.is-writing {
-      border-color: #d8c7f7;
-      box-shadow: 0 12px 34px rgba(124, 77, 255, 0.22), 0 0 0 2px rgba(196, 181, 253, 0.28);
+    @keyframes auroraDrift {
+      0% { transform: translate(-2%, -2%) rotate(0deg); }
+      100% { transform: translate(3%, 2%) rotate(4deg); }
     }
 
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .floating-envelope {
+      font-size: 48px;
+      line-height: 1;
       margin-bottom: 10px;
+      display: inline-block;
+      filter: drop-shadow(0 0 20px rgba(183, 138, 255, 0.6));
+      animation: floatSlow 3.6s ease-in-out infinite;
     }
 
-    .badge {
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: var(--accent-dark);
-      background: rgba(124, 77, 255, 0.1);
-      padding: 5px 12px;
+      color: var(--gold);
+      background: rgba(255, 217, 125, 0.12);
+      border: 1px solid rgba(255, 217, 125, 0.28);
+      padding: 5px 13px;
       border-radius: 999px;
-    }
-
-    .date-stamp {
-      font-size: 13px;
-      color: var(--ink-soft);
-      font-style: italic;
+      margin-bottom: 12px;
     }
 
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 10px;
       font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(27px, 5vw, 35px);
+      font-size: clamp(28px, 5vw, 38px);
       font-weight: 700;
-      color: var(--ink);
-      line-height: 1.2;
+      line-height: 1.18;
+      background: linear-gradient(135deg, #ffffff 30%, #e7d1ff 75%, #ffd97d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .subtitle {
-      margin: 0 0 24px;
-      color: var(--ink-soft);
+      margin: 0 auto;
+      max-width: 560px;
+      color: var(--muted);
       font-size: 15.5px;
+      line-height: 1.62;
+    }
+
+    .subtitle strong {
+      color: #ffffff;
+    }
+
+    .mood-section {
+      margin-bottom: 22px;
+    }
+
+    .mood-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mood-btn {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 184, 255, 0.2);
+      border-radius: 14px;
+      padding: 12px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s;
+    }
+
+    .mood-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212, 184, 255, 0.48);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mood-btn.active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(183, 138, 255, 0.2), rgba(255, 217, 125, 0.08));
+      box-shadow: 0 0 20px rgba(183, 138, 255, 0.22);
+    }
+
+    .mood-emoji {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .reassurance-note {
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(183, 138, 255, 0.11);
+      border: 1px solid rgba(212, 184, 255, 0.24);
+      font-size: 14px;
+      color: #f3ebff;
+      line-height: 1.55;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     label {
       display: block;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       margin-bottom: 6px;
-      color: var(--ink);
+      color: #e9ddff;
     }
 
     .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 16px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 560px) {
-      body {
-        padding: 36px 10px 36px;
-      }
-      .clipboard {
-        padding: 22px 9px 11px;
-        border-radius: 18px;
-      }
-      .paper {
-        padding: 28px 18px 24px;
-      }
-      .row {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 600px) {
+      body { padding: 20px 10px 40px; }
+      .wrap { padding: 26px 18px 24px; border-radius: 20px; }
+      .mood-grid, .row { grid-template-columns: 1fr; }
     }
 
     input[type="text"],
-    input[type="email"],
-    textarea {
+    input[type="email"] {
       width: 100%;
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      color: var(--ink);
+      background: rgba(11, 6, 22, 0.68);
+      border: 1px solid rgba(212, 184, 255, 0.24);
+      border-radius: 12px;
+      color: #ffffff;
       font-size: 15.5px;
       padding: 12px 14px;
       font-family: inherit;
@@ -199,42 +262,65 @@
       -webkit-appearance: none;
     }
 
-    input[type="text"]:focus,
-    input[type="email"]:focus,
-    textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.14);
+    input::placeholder { color: rgba(210, 196, 236, 0.52); }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 217, 125, 0.15);
     }
 
-    .field-group {
-      margin-bottom: 16px;
+    .field-group { margin-bottom: 16px; }
+
+    /* Warm cream letter pad inside the starry glass card */
+    .paper-sheet {
+      background: #fdfaf3;
+      border-radius: 16px;
+      padding: 16px 16px 12px;
+      margin-bottom: 14px;
+      border: 1.5px solid #e8decb;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .wrap.is-writing .paper-sheet {
+      border-color: #d8c7f7;
+      box-shadow: 0 14px 36px rgba(183, 138, 255, 0.25);
+    }
+
+    .paper-sheet label {
+      color: #3a2a54;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 16px;
+      margin-bottom: 8px;
     }
 
     textarea {
-      min-height: 230px;
+      width: 100%;
+      min-height: 220px;
       resize: vertical;
+      border: none;
+      outline: none;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 16.5px;
       font-weight: 500;
       letter-spacing: 0.01em;
       line-height: 32px;
-      padding: 8px 14px 12px;
+      padding: 4px 6px 10px;
       color: #241935;
-      background-color: #fffef9;
+      background-color: transparent;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
         transparent 31px,
-        var(--paper-line) 31px,
-        var(--paper-line) 32px
+        rgba(139, 114, 168, 0.18) 31px,
+        rgba(139, 114, 168, 0.18) 32px
       );
       background-attachment: local;
-      margin-bottom: 6px;
-      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    textarea.has-text {
-      background-color: #fffdf6;
+    textarea::placeholder {
+      color: #8c7ca6;
+      font-weight: 400;
     }
 
     .letter-meta-row {
@@ -243,15 +329,17 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
-      font-size: 13px;
-      color: var(--ink-soft);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(139, 114, 168, 0.16);
+      font-size: 12.5px;
+      color: #6b5b84;
     }
 
     .writing-whisper {
       font-style: italic;
-      color: var(--accent-dark);
-      transition: opacity 0.25s ease;
+      color: #5e35b1;
+      font-weight: 600;
     }
 
     .live-signature {
@@ -259,8 +347,8 @@
       font-family: "Caveat", Georgia, cursive;
       font-size: 25px;
       color: #5b3b8c;
-      min-height: 30px;
-      margin: -4px 4px 14px;
+      min-height: 28px;
+      margin-top: 2px;
       opacity: 0;
       transform: translateY(4px);
       transition: opacity 0.35s ease, transform 0.35s ease;
@@ -275,165 +363,170 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       padding: 12px 14px;
-      border-radius: 10px;
-      background: rgba(124, 77, 255, 0.05);
-      border: 1px solid rgba(124, 77, 255, 0.16);
-      font-size: 14px;
-      color: var(--ink-soft);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 184, 255, 0.18);
+      font-size: 13.5px;
+      color: var(--muted);
       cursor: pointer;
     }
 
     .checkbox-wrap input {
-      margin-top: 3px;
-      width: 19px;
-      height: 19px;
+      margin-top: 2px;
+      width: 18px;
+      height: 18px;
       flex-shrink: 0;
-      accent-color: var(--accent);
+      accent-color: var(--gold);
       cursor: pointer;
     }
 
-    button {
+    button.submit-btn {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px 22px;
       font-family: inherit;
       font-size: 16.5px;
       font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(135deg, #8b5cf6, var(--accent-dark));
+      color: #1a0c33;
+      background: linear-gradient(135deg, #ffe59e, #f7b84b 45%, #d2a8ff);
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(94, 53, 177, 0.3);
-      transition: transform 0.12s, filter 0.2s;
+      box-shadow: 0 10px 30px rgba(247, 184, 75, 0.28);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
     }
 
-    button:hover {
-      filter: brightness(1.06);
+    button.submit-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-20deg);
+      animation: btnShimmer 4.5s ease-in-out infinite;
     }
 
-    button:active {
-      transform: scale(0.99);
+    @keyframes btnShimmer {
+      0%, 70% { left: -75%; }
+      100% { left: 135%; }
     }
 
-    button:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
+    button.submit-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    button.submit-btn:active { transform: scale(0.99); }
+    button.submit-btn:disabled { opacity: 0.65; cursor: wait; }
 
-    fieldset {
-      min-width: 0;
-      margin: 0;
-      padding: 0;
-      border: 0;
-    }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 
     .status {
-      margin-top: 18px;
+      margin-top: 16px;
       padding: 15px 16px;
-      border-radius: 10px;
+      border-radius: 12px;
       display: none;
-      font-size: 15.5px;
+      font-size: 15px;
     }
 
-    .status.ok {
-      display: block;
-      background: #ecfdf3;
-      border: 1px solid #86efac;
-      color: #14532d;
-    }
+    .status.ok { display: block; background: rgba(126, 217, 166, 0.16); border: 1px solid rgba(126, 217, 166, 0.42); color: #dcffea; }
+    .status.pending { display: block; background: rgba(183, 138, 255, 0.16); border: 1px solid rgba(183, 138, 255, 0.36); color: #f6f1ff; }
+    .status.err { display: block; background: rgba(255, 120, 120, 0.16); border: 1px solid rgba(255, 120, 120, 0.38); color: #ffd9d9; }
 
-    .status.pending {
-      display: block;
-      background: #f5f3ff;
-      border: 1px solid #c4b5fd;
-      color: #3b0764;
-    }
-
-    .status.err {
-      display: block;
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #7f1d1d;
-    }
-
-    #retryBtn {
-      margin-top: 12px;
-    }
+    #retryBtn { margin-top: 12px; }
 
     .footer-note {
       margin: 18px 0 0;
       text-align: center;
-      font-size: 13.5px;
-      color: var(--ink-soft);
-      font-style: italic;
+      font-size: 13px;
+      color: rgba(210, 196, 236, 0.74);
     }
   </style>
 </head>
 <body>
-  <div class="clipboard">
-    <div class="clip" aria-hidden="true"><div class="clip-dot"></div></div>
+  <canvas id="skyCanvas" aria-hidden="true"></canvas>
 
-    <main class="paper">
-      <div class="header-top">
-        <div class="badge">💜 Purple Sky Comfort</div>
-        <span class="date-stamp">Read Personally With Care</span>
-      </div>
-
-      <h1>Your Words Will Be Heard</h1>
+  <main class="wrap">
+    <div class="hero">
+      <div class="floating-envelope">💌</div>
+      <div class="pill">💜 Purple Sky Comfort • Safe Space</div>
+      <h1>Your Heart Is Safe Here</h1>
       <p class="subtitle">
-        Some feelings are too heavy to carry alone, and too precious to leave unspoken. Whether it is a quiet night BTS carried you through, a thank you to all seven, or something you have never told anyone out loud, write it down here. <strong>I personally read every single word with my whole heart.</strong>
+        Sometimes you carry heavy things quietly while nobody around you notices. Whether BTS helped you survive a dark season, or you just need a gentle place to be heard, write your Open Letter below. <strong>I personally read every word and reply with care.</strong>
       </p>
+    </div>
 
-      <form id="letterForm" method="post">
-        <fieldset id="letterFields" disabled>
-          <div class="row">
-            <div>
-              <label for="name">Name or Nickname (optional)</label>
-              <input id="name" name="name" type="text" maxlength="120" placeholder="e.g. Sarah, or Anonymous" />
-            </div>
-            <div>
-              <label for="location">Age &amp; Where You’re From (optional)</label>
-              <input id="location" name="location" type="text" maxlength="160" placeholder="e.g. 64, Texas" />
-            </div>
+    <div class="mood-section">
+      <div class="mood-label">What brings your heart here today? (optional)</div>
+      <div class="mood-grid">
+        <button type="button" class="mood-btn" data-mood="survived">
+          <span class="mood-emoji">💜</span>
+          BTS helped me through a really hard time
+        </button>
+        <button type="button" class="mood-btn" data-mood="lonely">
+          <span class="mood-emoji">🌙</span>
+          I feel quiet or alone &amp; want to be heard
+        </button>
+        <button type="button" class="mood-btn" data-mood="silver">
+          <span class="mood-emoji">✨</span>
+          I want to share my Silver ARMY or fan story
+        </button>
+      </div>
+      <div class="reassurance-note" id="reassuranceNote">
+        Even on the days when it felt like nobody noticed how hard you were trying, your story matters here. Take your time and let your heart speak.
+      </div>
+    </div>
+
+    <form id="letterForm" method="post">
+      <fieldset id="letterFields" disabled>
+        <div class="row">
+          <div>
+            <label for="name">Name or Nickname (optional)</label>
+            <input id="name" name="name" type="text" maxlength="120" placeholder="e.g. Sarah, or Anonymous" />
           </div>
-
-          <div class="field-group">
-            <label for="checkout_email">Your Email (for your receipt)</label>
-            <input id="checkout_email" name="checkout_email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
+          <div>
+            <label for="location">Age &amp; Where You’re From (optional)</label>
+            <input id="location" name="location" type="text" maxlength="160" placeholder="e.g. 64, Texas" />
           </div>
+        </div>
 
+        <div class="field-group">
+          <label for="checkout_email">Your Email (for your receipt &amp; personal reply)</label>
+          <input id="checkout_email" name="checkout_email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
+        </div>
+
+        <div class="paper-sheet">
           <label for="letter">Dear BTS, or Dear Purple Sky,</label>
           <textarea
             id="letter"
             name="message"
             required
             maxlength="10000"
-            placeholder="Take a deep breath and let your heart speak... Tell me what their music means to you, what you have been carrying, or what you wish they could hear tonight."
+            placeholder="Take a slow breath and write whatever is on your heart tonight... Every feeling is welcome here."
           ></textarea>
+          <div class="live-signature" id="liveSignature" aria-hidden="true"></div>
           <div class="letter-meta-row">
             <span id="writingWhisper" class="writing-whisper">Take your time. Every word is safe here.</span>
             <span><span id="charCount">0</span> / 10,000</span>
           </div>
-          <div id="liveSignature" class="live-signature" aria-hidden="true"></div>
+        </div>
 
-          <label class="checkbox-wrap">
-            <input type="checkbox" name="permission_to_share" value="Yes, okay to share anonymously" />
-            <span>You may share my letter anonymously in a Purple Sky Comfort video so others feel less alone (leave unchecked to keep it purely between us).</span>
-          </label>
+        <label class="checkbox-wrap">
+          <input type="checkbox" name="permission_to_share" value="Yes, okay to share anonymously" />
+          <span>You may share my letter anonymously in a Purple Sky Comfort video so others feel less alone (leave unchecked to keep it 100% private between us).</span>
+        </label>
 
-          <button type="submit" id="submitBtn">Send My Heart &amp; Open Letter 💜 ($7.99)</button>
-        </fieldset>
-      </form>
+        <button type="submit" id="submitBtn" class="submit-btn">Send My Heart &amp; Open Letter 💜 ($7.99)</button>
+      </fieldset>
+    </form>
 
-      <noscript><p>Please enable JavaScript to submit your letter.</p></noscript>
-      <div id="statusBox" class="status" role="status" tabindex="-1"></div>
-      <button type="button" id="retryBtn" hidden>Check Payment Status</button>
+    <noscript><p>Please enable JavaScript to submit your letter.</p></noscript>
+    <div id="statusBox" class="status" role="status" tabindex="-1"></div>
+    <button type="button" id="retryBtn" class="submit-btn" hidden>Check Payment Status</button>
 
-      <p class="footer-note">You are safe here, you are heard, and you are never alone under the purple sky.</p>
-    </main>
-  </div>
+    <p class="footer-note">Secured by Stripe • You are seen, respected, and never alone under the purple sky.</p>
+  </main>
 
   <script src="/checkout.js" defer></script>
 </body>
