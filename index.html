@@ -7,7 +7,7 @@
   <title>Purple Sky Open Letter 💜</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -279,50 +279,68 @@
 
     .field-group { margin-bottom: 16px; }
 
-    /* Warm cream stationery sheet inside the starry glass card */
+    /* Real lined stationery paper inside the starry glass card */
     .paper-sheet {
-      background: #fdfaf3;
-      border-radius: 16px;
-      padding: 22px 22px 14px;
+      position: relative;
+      background: linear-gradient(180deg, #fdf9ef 0%, #faf3e2 100%);
+      border-radius: 14px;
+      padding: 22px 22px 14px 52px;
       margin-bottom: 16px;
-      border: 1.5px solid #e8decb;
-      border-top: 4px solid #b78aff;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      border: 1px solid #e4d8c1;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .paper-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 38px;
+      width: 1.5px;
+      background: rgba(214, 118, 138, 0.32);
+      pointer-events: none;
     }
 
     .wrap.is-writing .paper-sheet {
       border-color: #d8c7f7;
-      border-top-color: #8b5cf6;
-      box-shadow: 0 14px 36px rgba(183, 138, 255, 0.28);
+      box-shadow: 0 16px 38px rgba(183, 138, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .paper-sheet label {
-      color: #2f2047;
-      font-family: "Instrument Serif", Georgia, serif;
-      font-size: 23px;
-      font-weight: 400;
-      letter-spacing: 0.01em;
-      margin-bottom: 10px;
+      color: #2c1e4a;
+      font-family: "Kalam", Georgia, cursive;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
     }
 
     textarea {
       width: 100%;
-      min-height: 220px;
+      min-height: 224px;
       resize: vertical;
       border: none;
       outline: none;
-      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 16px;
+      font-family: "Kalam", Georgia, cursive;
+      font-size: 18px;
       font-weight: 400;
-      line-height: 1.75;
-      padding: 4px 2px 10px;
-      color: #241935;
+      line-height: 32px;
+      padding: 0 4px;
+      color: #271a45;
       background-color: transparent;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        rgba(124, 110, 165, 0.24) 31px,
+        rgba(124, 110, 165, 0.24) 32px
+      );
+      background-position: 0 0;
+      background-attachment: local;
     }
 
     textarea::placeholder {
-      color: #8c7ca6;
+      color: #8f80aa;
       font-weight: 400;
     }
 
@@ -333,8 +351,8 @@
       gap: 10px;
       flex-wrap: wrap;
       margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(139, 114, 168, 0.16);
+      padding-top: 8px;
+      border-top: 1px solid rgba(139, 114, 168, 0.18);
       font-size: 12.5px;
       color: #6b5b84;
     }
@@ -347,12 +365,12 @@
 
     .live-signature {
       text-align: right;
-      font-family: "Instrument Serif", Georgia, serif;
-      font-style: italic;
-      font-size: 22px;
-      color: #5b3b8c;
+      font-family: "Kalam", Georgia, cursive;
+      font-size: 20px;
+      font-weight: 700;
+      color: #4d2e82;
       min-height: 28px;
-      margin-top: 4px;
+      margin-top: 6px;
       opacity: 0;
       transform: translateY(4px);
       transition: opacity 0.35s ease, transform 0.35s ease;
