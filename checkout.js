@@ -90,8 +90,8 @@ form.addEventListener('submit', async (event) => {
   const payload = Object.fromEntries(new FormData(form));
   payload.permission_to_share = Boolean(payload.permission_to_share);
   fields.disabled = true;
-  submitButton.textContent = 'Opening Checkout…';
-  showStatus('pending', 'Opening secure checkout on Stripe…');
+  submitButton.textContent = 'Preparing Your Letter…';
+  showStatus('pending', 'Opening your secure letter checkout…');
 
   try {
     const result = await checkout({ ...payload, action: 'start', attempt });
@@ -112,7 +112,7 @@ form.addEventListener('submit', async (event) => {
     showStatus('err', error.message || 'Checkout is temporarily unavailable. Please try again.', true);
   } finally {
     fields.disabled = false;
-    submitButton.textContent = 'Continue to $7.99 Checkout';
+    submitButton.textContent = 'Send My Letter With Love 💜 ($7.99)';
   }
 });
 
