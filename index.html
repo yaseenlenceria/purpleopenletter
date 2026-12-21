@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>Purple Sky Open Letter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -98,6 +101,12 @@
       padding: 36px 32px 30px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
       border: 1px solid #ede4d3;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .paper.is-writing {
+      border-color: #d8c7f7;
+      box-shadow: 0 12px 34px rgba(124, 77, 255, 0.22), 0 0 0 2px rgba(196, 181, 253, 0.28);
     }
 
     .header-top {
@@ -256,12 +265,13 @@
     }
 
     textarea {
-      min-height: 220px;
+      min-height: 230px;
       resize: vertical;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 16.5px;
+      font-family: "Lora", Georgia, "Times New Roman", serif;
+      font-size: 17px;
       line-height: 32px;
       padding: 8px 14px 12px;
+      color: #241935;
       background-color: #fffef9;
       background-image: repeating-linear-gradient(
         to bottom,
@@ -272,14 +282,45 @@
       );
       background-attachment: local;
       margin-bottom: 6px;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .char-row {
+    textarea.has-text {
+      background-color: #fffdf6;
+    }
+
+    .letter-meta-row {
       display: flex;
-      justify-content: flex-end;
-      font-size: 12.5px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 13px;
       color: var(--ink-soft);
-      margin-bottom: 16px;
+    }
+
+    .writing-whisper {
+      font-style: italic;
+      color: var(--accent-dark);
+      transition: opacity 0.25s ease;
+    }
+
+    .live-signature {
+      text-align: right;
+      font-family: "Caveat", Georgia, cursive;
+      font-size: 24px;
+      color: #5b3b8c;
+      min-height: 30px;
+      margin: -4px 4px 14px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .live-signature.visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .checkbox-wrap {
@@ -453,7 +494,11 @@
             maxlength="10000"
             placeholder="Take a deep breath and let your heart speak... Tell me what their music means to you, what you have been carrying, or what you wish they could hear tonight."
           ></textarea>
-          <div class="char-row"><span id="charCount">0</span> / 10,000</div>
+          <div class="letter-meta-row">
+            <span id="writingWhisper" class="writing-whisper">Take your time. Every word is safe here.</span>
+            <span><span id="charCount">0</span> / 10,000</span>
+          </div>
+          <div id="liveSignature" class="live-signature" aria-hidden="true"></div>
 
           <label class="checkbox-wrap" id="shareWrap">
             <input type="checkbox" name="permission_to_share" value="Yes, okay to share anonymously" />

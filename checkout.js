@@ -5,6 +5,11 @@ const retryButton = document.getElementById('retryBtn');
 const statusBox = document.getElementById('statusBox');
 const letterInput = document.getElementById('letter');
 const charCount = document.getElementById('charCount');
+const writingWhisper = document.getElementById('writingWhisper');
+const liveSignature = document.getElementById('liveSignature');
+const paperEl = document.querySelector('.paper');
+const nameInput = document.getElementById('name');
+const locationInput = document.getElementById('location');
 const tabLetter = document.getElementById('tabLetter');
 const tabBooking = document.getElementById('tabBooking');
 const bookingFields = document.getElementById('bookingFields');
@@ -18,10 +23,46 @@ const preferredTimeInput = document.getElementById('preferred_time');
 const params = new URLSearchParams(window.location.search);
 let mode = params.get('kind') === 'booking' ? 'booking' : 'letter';
 
+function updateWritingFeedback() {
+  if (!letterInput || !charCount) return;
+  const len = letterInput.value.trim().length;
+  charCount.textContent = String(letterInput.value.length);
+  letterInput.classList.toggle('has-text', len > 0);
+
+  if (writingWhisper) {
+    if (len === 0) {
+      writingWhisper.textContent = mode === 'booking'
+        ? 'Share anything you would love to chat about.'
+        : 'Take your time. Every word is safe here.';
+    } else if (len < 80) {
+      writingWhisper.textContent = 'Your words are taking shape… ✍️';
+    } else if (len < 280) {
+      writingWhisper.textContent = 'Keep going, your heart is speaking. 💜';
+    } else {
+      writingWhisper.textContent = 'What a heartfelt letter. Ready whenever you are. ✨';
+    }
+  }
+
+  if (liveSignature) {
+    const n = nameInput?.value.trim() || '';
+    const loc = locationInput?.value.trim() || '';
+    if (len > 0 || n || loc) {
+      const parts = [n || 'With love', loc].filter(Boolean).join(', ');
+      liveSignature.textContent = `— ${parts}`;
+      liveSignature.classList.add('visible');
+    } else {
+      liveSignature.textContent = '';
+      liveSignature.classList.remove('visible');
+    }
+  }
+}
+
 if (letterInput && charCount) {
-  letterInput.addEventListener('input', () => {
-    charCount.textContent = String(letterInput.value.length);
-  });
+  letterInput.addEventListener('input', updateWritingFeedback);
+  letterInput.addEventListener('focus', () => paperEl?.classList.add('is-writing'));
+  letterInput.addEventListener('blur', () => paperEl?.classList.remove('is-writing'));
+  nameInput?.addEventListener('input', updateWritingFeedback);
+  locationInput?.addEventListener('input', updateWritingFeedback);
 }
 
 function updateSubmitLabel() {
