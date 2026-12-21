@@ -3,11 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "echo 'Static + Netlify Functions ready'"
+    "build": "echo 'Vercel static + API functions ready'"
   },
   "dependencies": {
-    "@netlify/database": "^2.0.6",
-    "@netlify/functions": "^7.1.1",
     "resend": "^6.50.0",
     "stripe": "^23.4.0"
   }

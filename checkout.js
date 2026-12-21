@@ -14,6 +14,7 @@ if (letterInput && charCount) {
 }
 let attempt = params.get('attempt');
 let action = params.get('checkout');
+let sessionId = params.get('session_id') || (attempt ? localStorage.getItem(`ps_session_${attempt}`) : null);
 
 function showStatus(style, message, focus = false) {
   statusBox.className = `status ${style}`;
@@ -39,9 +40,11 @@ async function checkout(payload) {
 }
 
 function clearReturn() {
+  if (attempt) localStorage.removeItem(`ps_session_${attempt}`);
   history.replaceState(null, '', window.location.pathname);
   action = null;
   attempt = null;
+  sessionId = null;
 }
 
 function displayResult(state) {
@@ -72,7 +75,7 @@ async function checkReturn() {
   retryButton.hidden = true;
   showStatus('pending', action === 'cancel' ? 'Closing checkout…' : 'Checking your payment…');
   try {
-    displayResult((await checkout({ attempt, action })).state);
+    displayResult((await checkout({ attempt, action, session_id: sessionId })).state);
   } catch {
     retryButton.hidden = false;
     showStatus('err', 'We couldn’t check your payment. Please check again before paying or submitting another letter.', true);
@@ -92,13 +95,17 @@ form.addEventListener('submit', async (event) => {
 
   try {
     const result = await checkout({ ...payload, action: 'start', attempt });
+    if (result.session_id) {
+      sessionId = result.session_id;
+      localStorage.setItem(`ps_session_${attempt}`, sessionId);
+    }
     if (result.url) {
       window.location.assign(result.url);
       return;
     }
     if (result.state === 'pending') {
       action = 'confirm';
-      history.replaceState(null, '', `?checkout=confirm&attempt=${attempt}`);
+      history.replaceState(null, '', `?checkout=confirm&attempt=${attempt}${sessionId ? `&session_id=${sessionId}` : ''}`);
     }
     displayResult(result.state);
   } catch (error) {
