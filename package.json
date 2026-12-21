@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "echo 'Vercel static + API functions ready'"
+    "build": "mkdir -p public && cp index.html checkout.js public/"
   },
   "dependencies": {
     "resend": "^6.50.0",
