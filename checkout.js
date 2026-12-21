@@ -47,12 +47,12 @@ function setMode(nextMode) {
   letterInput.required = !isBooking;
 
   if (isBooking) {
-    pageTitle.textContent = 'Book 1-on-1 Time With Me';
+    pageTitle.textContent = 'Your Warm Listener (Tea & Talk)';
     pageSubtitle.innerHTML =
-      'Sometimes you just want a real, caring person to sit with you and listen. Book a warm private hour for <strong>$8/hour</strong>, and I will email you right away to confirm our call.';
+      'Sometimes you just want a kind person to sit with you, pour a cup of tea, and truly listen. Book a relaxed <strong>$8/hour</strong> 1-on-1 chat or BTS watch-along—friendly peer companionship with zero judgment (not medical or mental health therapy).';
     letterLabel.textContent = 'What would you like to talk about? (optional)';
     letterInput.placeholder =
-      'Share anything on your mind, whether it is your favorite BTS memories, life stories, or just needing warm company...';
+      'Tell me a little about yourself, your favorite BTS song, or whatever is on your heart for our Tea & Talk hour...';
   } else {
     pageTitle.textContent = 'Your Words Will Be Heard';
     pageSubtitle.innerHTML =
