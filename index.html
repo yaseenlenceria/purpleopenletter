@@ -103,13 +103,13 @@
 
     .hero {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 16px;
     }
 
     .floating-envelope {
-      font-size: 48px;
+      font-size: 40px;
       line-height: 1;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: inline-block;
       filter: drop-shadow(0 0 20px rgba(183, 138, 255, 0.6));
       animation: floatSlow 3.6s ease-in-out infinite;
@@ -124,25 +124,25 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--gold);
       background: rgba(255, 217, 125, 0.12);
       border: 1px solid rgba(255, 217, 125, 0.28);
-      padding: 5px 13px;
+      padding: 4px 11px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     h1 {
-      margin: 0 0 12px;
+      margin: 0 0 8px;
       font-family: "Instrument Serif", Georgia, serif;
-      font-size: clamp(34px, 6vw, 46px);
+      font-size: clamp(30px, 6vw, 44px);
       font-weight: 400;
       letter-spacing: -0.01em;
-      line-height: 1.12;
+      line-height: 1.1;
       background: linear-gradient(135deg, #ffffff 35%, #e7d1ff 75%, #ffd97d 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -150,10 +150,10 @@
 
     .subtitle {
       margin: 0 auto;
-      max-width: 560px;
+      max-width: 520px;
       color: var(--muted);
-      font-size: 15.5px;
-      line-height: 1.62;
+      font-size: 14.5px;
+      line-height: 1.5;
     }
 
     .subtitle strong {
@@ -161,72 +161,70 @@
     }
 
     .mood-section {
-      margin-bottom: 22px;
+      margin-bottom: 16px;
     }
 
     .mood-label {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--gold);
       text-align: center;
-      margin-bottom: 10px;
-      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
     }
 
     .mood-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      align-items: stretch;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
     }
 
     .mood-btn {
-      display: flex;
-      flex-direction: column;
+      display: inline-flex;
       align-items: center;
-      text-align: center;
-      justify-content: flex-start;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(212, 184, 255, 0.2);
-      border-radius: 14px;
-      padding: 14px 12px;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(212, 184, 255, 0.22);
+      border-radius: 999px;
+      padding: 7px 12px;
       color: var(--text);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
-      line-height: 1.4;
+      line-height: 1.2;
       cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s;
+      transition: transform 0.18s ease, border-color 0.2s, background 0.2s;
     }
 
     .mood-btn:hover {
-      transform: translateY(-2px);
-      border-color: rgba(212, 184, 255, 0.48);
-      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-1px);
+      border-color: rgba(212, 184, 255, 0.5);
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .mood-btn.active {
       border-color: var(--gold);
-      background: linear-gradient(180deg, rgba(183, 138, 255, 0.2), rgba(255, 217, 125, 0.08));
-      box-shadow: 0 0 20px rgba(183, 138, 255, 0.22);
+      background: rgba(183, 138, 255, 0.22);
+      box-shadow: 0 0 14px rgba(183, 138, 255, 0.25);
     }
 
     .mood-emoji {
-      display: block;
-      font-size: 20px;
-      margin-bottom: 4px;
+      font-size: 14px;
+      line-height: 1;
     }
 
     .reassurance-note {
-      margin-top: 12px;
-      padding: 13px 15px;
-      border-radius: 14px;
-      background: rgba(183, 138, 255, 0.11);
-      border: 1px solid rgba(212, 184, 255, 0.24);
-      font-size: 14px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(183, 138, 255, 0.1);
+      border: 1px solid rgba(212, 184, 255, 0.2);
+      font-size: 13px;
       color: #f3ebff;
-      line-height: 1.55;
-      animation: fadeSlide 0.3s ease;
+      line-height: 1.45;
+      text-align: center;
+      animation: fadeSlide 0.25s ease;
     }
 
     @keyframes fadeSlide {
@@ -250,9 +248,11 @@
     }
 
     @media (max-width: 600px) {
-      body { padding: 20px 10px 40px; }
-      .wrap { padding: 26px 18px 24px; border-radius: 20px; }
-      .mood-grid, .row { grid-template-columns: 1fr; }
+      body { padding: 14px 10px 32px; }
+      .wrap { padding: 22px 16px 20px; border-radius: 20px; }
+      .row { grid-template-columns: 1fr; gap: 10px; }
+      .paper-sheet { padding: 16px 14px 12px 38px; }
+      .paper-sheet::before { left: 26px; }
     }
 
     input[type="text"],
@@ -343,7 +343,7 @@
     .paper-sheet.is-fullscreen {
       position: fixed;
       inset: 0;
-      width: 100vw;
+      width: 100%;
       height: 100dvh;
       max-width: none;
       margin: 0;
@@ -351,9 +351,10 @@
       z-index: 60;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
       padding: 20px max(20px, calc(50% - 340px)) 18px max(52px, calc(50% - 340px));
       border: none;
-      animation: expandPaper 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: expandPaper 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .paper-sheet.is-fullscreen::before {
@@ -365,6 +366,8 @@
       min-height: 0;
       height: 100%;
       resize: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     @keyframes expandPaper {
@@ -374,10 +377,13 @@
 
     @media (max-width: 720px) {
       .paper-sheet.is-fullscreen {
-        padding: 16px 16px 14px 48px;
+        padding: 14px 14px 12px 36px;
       }
       .paper-sheet.is-fullscreen::before {
-        left: 34px;
+        left: 24px;
+      }
+      .paper-sheet label {
+        font-size: 17px;
       }
     }
 
@@ -476,10 +482,11 @@
       width: 100%;
       border: none;
       border-radius: 14px;
-      padding: 16px 22px;
+      padding: 15px 16px;
       font-family: inherit;
-      font-size: 16.5px;
+      font-size: clamp(14.5px, 4vw, 16.5px);
       font-weight: 700;
+      white-space: nowrap;
       color: #1a0c33;
       background: linear-gradient(135deg, #ffe59e, #f7b84b 45%, #d2a8ff);
       cursor: pointer;
@@ -555,31 +562,28 @@
   <main class="wrap">
     <div class="hero">
       <div class="floating-envelope">💌</div>
-      <div class="pill">💜 Purple Sky Comfort • Safe Space</div>
+      <div class="pill">💜 Purple Sky Comfort</div>
       <h1>Your Heart Is Safe Here</h1>
       <p class="subtitle">
-        Some feelings are too heavy to carry alone. Whether BTS helped you through a dark season or you just need a quiet, gentle place to let your heart speak, write your Open Letter below. <strong>Every word is received with care, kept safe, and answered personally.</strong>
+        A quiet place for whatever you have been carrying. <strong>Every word is kept safe and answered personally.</strong>
       </p>
     </div>
 
     <div class="mood-section">
-      <div class="mood-label">What brings your heart here today? (optional)</div>
+      <div class="mood-label">What brings you here? (tap one)</div>
       <div class="mood-grid">
         <button type="button" class="mood-btn" data-mood="survived">
-          <span class="mood-emoji">💜</span>
-          BTS helped me through a really hard time
+          <span class="mood-emoji">💜</span> Hard season
         </button>
         <button type="button" class="mood-btn" data-mood="lonely">
-          <span class="mood-emoji">🌙</span>
-          I feel quiet or alone &amp; want to be heard
+          <span class="mood-emoji">🌙</span> Feeling alone
         </button>
         <button type="button" class="mood-btn" data-mood="silver">
-          <span class="mood-emoji">✨</span>
-          I want to share my Silver ARMY or fan story
+          <span class="mood-emoji">✨</span> Silver ARMY
         </button>
       </div>
       <div class="reassurance-note" id="reassuranceNote">
-        Even on the days when it felt like nobody noticed how hard you were trying, your story matters here. Take your time and let your heart speak.
+        Even when it felt like nobody noticed, your story matters here.
       </div>
     </div>
 
@@ -621,7 +625,7 @@
           </div>
         </div>
 
-        <button type="submit" id="submitBtn" class="submit-btn">Send My Heart &amp; Open Letter 💜 ($7.99)</button>
+        <button type="submit" id="submitBtn" class="submit-btn">Send Open Letter 💜 ($7.99)</button>
       </fieldset>
     </form>
 
