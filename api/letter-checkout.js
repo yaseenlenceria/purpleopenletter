@@ -71,7 +71,7 @@ async function sendDraftNotification({ attempt, name, location, checkoutEmail, a
       {
         from: fromEmail,
         to: notifyEmail,
-        subject: `Draft / Checkout Started ($${amountUsd}) — ${senderName}`,
+        subject: `[TRIED / ABANDONED] Open Letter ($${amountUsd}) — ${senderName}`,
         text: textBody,
       },
       {
@@ -122,7 +122,7 @@ async function sendLetterNotification(session) {
     {
       from: fromEmail,
       to: notifyEmail,
-      subject: `New Open Letter ($${amountUsd}) — ${senderName}`,
+      subject: `[PAID / SUBMITTED] Open Letter ($${amountUsd}) — ${senderName}`,
       text: textBody,
     },
     {
