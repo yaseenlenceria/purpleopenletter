@@ -1,4 +1,12 @@
 {
   "version": 2,
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.purplesky7.com" }],
+      "destination": "https://purplesky7.com/:path*",
+      "permanent": true
+    }
+  ]
 }
