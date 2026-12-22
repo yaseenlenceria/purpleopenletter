@@ -54,43 +54,42 @@ const MOOD_NOTES = {
     'Whether you found BTS at 17 or 75, your joy and your story belong here. Share how they found you and which song still gives you chills.',
 };
 
-// Animated twinkling stars + gentle purple sky glow
+// Static + gently twinkling starry sky (lightweight for silky-smooth scrolling)
 (function initSky() {
   const canvas = document.getElementById('skyCanvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let w, h;
   const stars = [];
+
+  function seed() {
+    stars.length = 0;
+    const count = Math.min(40, Math.max(24, Math.floor((w * h) / 38000)));
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.6 + 0.5,
+        alpha: Math.random() * 0.55 + 0.2,
+        gold: i % 5 === 0,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
 
   function resize() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  for (let i = 0; i < 70; i++) {
-    stars.push({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 1.9 + 0.5,
-      vy: Math.random() * 0.25 + 0.08,
-      vx: (Math.random() - 0.5) * 0.14,
-      alpha: Math.random() * 0.65 + 0.2,
-      gold: i % 5 === 0,
-      phase: Math.random() * Math.PI * 2,
-    });
+    seed();
+    draw(0);
   }
 
-  function frame(t) {
+  function draw(t) {
     ctx.clearRect(0, 0, w, h);
     for (const s of stars) {
-      s.y += s.vy;
-      s.x += s.vx;
-      if (s.y > h + 4) { s.y = -4; s.x = Math.random() * w; }
-      if (s.x > w + 4) s.x = -4;
-      if (s.x < -4) s.x = w + 4;
-      const pulse = 0.65 + 0.35 * Math.sin(t * 0.002 + s.phase);
+      const pulse = reduceMotion ? 0.85 : 0.65 + 0.35 * Math.sin(t * 0.0014 + s.phase);
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fillStyle = s.gold
@@ -98,9 +97,20 @@ const MOOD_NOTES = {
         : `rgba(232, 214, 255, ${s.alpha * pulse})`;
       ctx.fill();
     }
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+
+  let last = 0;
+  function frame(t) {
+    if (document.visibilityState === 'visible' && t - last >= 66) {
+      last = t;
+      draw(t);
+    }
+    if (!reduceMotion) requestAnimationFrame(frame);
+  }
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+  if (!reduceMotion) requestAnimationFrame(frame);
 })();
 
 moodButtons.forEach((btn) => {
