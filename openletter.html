@@ -511,26 +511,105 @@
 
     textarea {
       width: 100%;
-      min-height: 182px;
+      min-height: 196px;
       resize: vertical;
+      overflow-y: hidden;
       border: none;
       outline: none;
       font-family: "Kalam", Georgia, cursive;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 400;
-      line-height: 26px;
+      line-height: 28px;
       padding: 0 4px;
-      color: #271a45;
+      color: #4c2882;
+      caret-color: #6d28d9;
       background-color: transparent;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
-        transparent 25px,
-        rgba(124, 110, 165, 0.22) 25px,
-        rgba(124, 110, 165, 0.22) 26px
+        transparent 27px,
+        rgba(124, 96, 178, 0.24) 27px,
+        rgba(124, 96, 178, 0.24) 28px
       );
       background-position: 0 0;
       background-attachment: local;
+      transition: color 0.2s ease;
+    }
+
+    .paper-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .paper-print-btn {
+      border: 1px solid rgba(94, 53, 177, 0.24);
+      background: rgba(255, 255, 255, 0.65);
+      color: #4d2e82;
+      font-family: "DM Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .paper-print-btn:hover {
+      background: rgba(124, 77, 255, 0.14);
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #skyCanvas,
+      .hero,
+      .wrap > div:first-child,
+      .row,
+      .field-group,
+      .amount-row,
+      .keepsake-card,
+      .summary-box,
+      .submit-btn,
+      #retryBtn,
+      #statusBox,
+      .footer-note,
+      .footer-links,
+      .paper-actions,
+      .paper-close-btn,
+      .letter-meta-row {
+        display: none !important;
+      }
+      .wrap {
+        max-width: none !important;
+        padding: 0 !important;
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+      }
+      .paper-sheet,
+      .paper-sheet.is-fullscreen {
+        position: static !important;
+        height: auto !important;
+        min-height: 9.5in !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: 1px solid #d9cbe8 !important;
+        border-radius: 8px !important;
+        padding: 0.7in 0.7in 0.6in 0.85in !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .paper-sheet textarea {
+        height: auto !important;
+        overflow: visible !important;
+        color: #4c2882 !important;
+        resize: none !important;
+      }
     }
 
     textarea::placeholder {
@@ -873,7 +952,10 @@
         <div class="paper-sheet" id="paperSheet">
           <div class="paper-sheet-head">
             <label for="letter">Write from your heart,</label>
-            <button type="button" id="paperToggleBtn" class="paper-toggle-btn">⤢ Expand</button>
+            <div class="paper-actions">
+              <button type="button" id="paperPrintBtn" class="paper-print-btn" title="Print your letter">🖨 Print</button>
+              <button type="button" id="paperToggleBtn" class="paper-toggle-btn">⤢ Expand</button>
+            </div>
           </div>
           <button type="button" id="paperCloseBtn" class="paper-close-btn" aria-label="Close expanded letter pad">✕</button>
           <textarea

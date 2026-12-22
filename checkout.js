@@ -12,6 +12,7 @@ const paperSheet = document.getElementById('paperSheet');
 const paperAnchor = document.getElementById('paperAnchor');
 const paperToggleBtn = document.getElementById('paperToggleBtn');
 const paperCloseBtn = document.getElementById('paperCloseBtn');
+const paperPrintBtn = document.getElementById('paperPrintBtn');
 const nameInput = document.getElementById('name');
 const locationInput = document.getElementById('location');
 const amountInput = document.getElementById('amount_usd');
@@ -181,8 +182,17 @@ function setPaperFullscreen(open) {
   }
 }
 
+function autoGrowLetter() {
+  if (!letterInput || paperSheet?.classList.contains('is-fullscreen')) return;
+  letterInput.style.height = 'auto';
+  letterInput.style.height = `${Math.max(196, letterInput.scrollHeight)}px`;
+}
+
 if (letterInput && charCount) {
-  letterInput.addEventListener('input', updateWritingFeedback);
+  letterInput.addEventListener('input', () => {
+    updateWritingFeedback();
+    autoGrowLetter();
+  });
   letterInput.addEventListener('focus', () => {
     wrapEl?.classList.add('is-writing');
     setPaperFullscreen(true);
@@ -191,6 +201,11 @@ if (letterInput && charCount) {
   nameInput?.addEventListener('input', updateWritingFeedback);
   locationInput?.addEventListener('input', updateWritingFeedback);
 }
+
+paperPrintBtn?.addEventListener('click', () => {
+  autoGrowLetter();
+  window.print();
+});
 
 paperToggleBtn?.addEventListener('click', () => {
   const isOpen = paperSheet?.classList.contains('is-fullscreen');
