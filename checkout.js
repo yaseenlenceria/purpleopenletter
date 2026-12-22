@@ -11,6 +11,7 @@ const wrapEl = document.querySelector('.wrap');
 const paperSheet = document.getElementById('paperSheet');
 const paperAnchor = document.getElementById('paperAnchor');
 const paperToggleBtn = document.getElementById('paperToggleBtn');
+const paperCloseBtn = document.getElementById('paperCloseBtn');
 const nameInput = document.getElementById('name');
 const locationInput = document.getElementById('location');
 const amountInput = document.getElementById('amount_usd');
@@ -195,6 +196,11 @@ paperToggleBtn?.addEventListener('click', () => {
   const isOpen = paperSheet?.classList.contains('is-fullscreen');
   setPaperFullscreen(!isOpen);
   if (!isOpen) letterInput?.focus();
+});
+
+paperCloseBtn?.addEventListener('click', () => {
+  setPaperFullscreen(false);
+  letterInput?.blur();
 });
 
 document.addEventListener('keydown', (e) => {

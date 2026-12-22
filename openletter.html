@@ -396,6 +396,50 @@
       background: rgba(124, 77, 255, 0.16);
     }
 
+    .paper-close-btn {
+      display: none;
+    }
+
+    .paper-sheet.is-fullscreen .paper-toggle-btn {
+      font-size: 15px;
+      padding: 9px 20px;
+      background: #4b2a7d;
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 18px rgba(75, 42, 125, 0.28);
+    }
+
+    .paper-sheet.is-fullscreen .paper-toggle-btn:hover {
+      background: #3a1f64;
+    }
+
+    .paper-sheet.is-fullscreen .paper-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 65;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 42, 125, 0.22);
+      background: #ffffff;
+      color: #2c1e4a;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(32, 16, 62, 0.2);
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    .paper-sheet.is-fullscreen .paper-close-btn:hover {
+      background: #f2ebff;
+      transform: scale(1.05);
+    }
+
     .paper-sheet.is-fullscreen {
       position: fixed;
       inset: 0;
@@ -819,6 +863,7 @@
             <label for="letter">Write from your heart,</label>
             <button type="button" id="paperToggleBtn" class="paper-toggle-btn">⤢ Expand</button>
           </div>
+          <button type="button" id="paperCloseBtn" class="paper-close-btn" aria-label="Close expanded letter pad">✕</button>
           <textarea
             id="letter"
             name="message"
