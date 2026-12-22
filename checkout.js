@@ -170,9 +170,40 @@ document.addEventListener('keydown', (e) => {
 });
 
 const params = new URLSearchParams(window.location.search);
-let attempt = params.get('attempt');
+let attempt = params.get('attempt') || crypto.randomUUID();
 let action = params.get('checkout');
 let sessionId = params.get('session_id') || (attempt ? localStorage.getItem(`ps_session_${attempt}`) : null);
+let draftSent = false;
+let isSubmitting = false;
+
+function sendAbandonedDraftIfReady() {
+  if (draftSent || isSubmitting || form.hidden) return;
+  const emailEl = document.getElementById('checkout_email');
+  const email = emailEl?.value.trim() || '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+
+  draftSent = true;
+  const payload = {
+    action: 'draft',
+    attempt,
+    name: nameInput?.value.trim() || '',
+    location: locationInput?.value.trim() || '',
+    checkout_email: email,
+    amount_usd: Number(amountInput?.value || 8),
+    message: letterInput?.value.trim() || '',
+  };
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon('/api/letter-checkout', blob);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    sendAbandonedDraftIfReady();
+  }
+});
+window.addEventListener('pagehide', sendAbandonedDraftIfReady);
 
 function showStatus(style, message, focus = false) {
   statusBox.className = `status ${style}`;
@@ -201,8 +232,9 @@ function clearReturn() {
   if (attempt) localStorage.removeItem(`ps_session_${attempt}`);
   history.replaceState(null, '', window.location.pathname);
   action = null;
-  attempt = null;
+  attempt = crypto.randomUUID();
   sessionId = null;
+  draftSent = false;
 }
 
 function displayResult(state) {
@@ -244,12 +276,11 @@ async function checkReturn() {
   }
 }
 
-form.addEventListener('input', () => { attempt = null; });
-
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  isSubmitting = true;
   setPaperFullscreen(false);
-  attempt ??= crypto.randomUUID();
+  attempt ||= crypto.randomUUID();
   const payload = Object.fromEntries(new FormData(form));
   payload.permission_to_share = Boolean(payload.permission_to_share);
   fields.disabled = true;
@@ -274,6 +305,7 @@ form.addEventListener('submit', async (event) => {
   } catch (error) {
     showStatus('err', error.message || 'Checkout is temporarily unavailable. Please try again.', true);
   } finally {
+    isSubmitting = false;
     fields.disabled = false;
     updateButtonAmount();
   }

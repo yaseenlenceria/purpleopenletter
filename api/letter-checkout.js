@@ -62,7 +62,7 @@ async function sendDraftNotification({ attempt, name, location, checkoutEmail, a
     "",
     "Draft Letter:",
     "-------------",
-    message,
+    message || "(Entered email and left before writing)",
   ].join("\n");
 
   try {
@@ -195,6 +195,31 @@ export default async function handler(req, res) {
       console.error("Stripe retrieve error:", err.message || err);
       return res.status(500).json({ error: "Unable to verify checkout session." });
     }
+  }
+
+  if (action === "draft") {
+    const name = String(body.name || "").trim().slice(0, 120);
+    const location = String(body.location || "").trim().slice(0, 160);
+    const checkoutEmail = String(body.checkout_email || "").trim().slice(0, 254);
+    const message = String(body.message || "").trim().slice(0, 10000);
+    const rawAmount = Number(body.amount_usd ?? 8);
+    const amountCents = Number.isFinite(rawAmount) && rawAmount >= 4 && rawAmount <= 500
+      ? Math.round(rawAmount * 100)
+      : DEFAULT_PRICE_CENTS;
+
+    if (!EMAIL_RE.test(checkoutEmail)) {
+      return res.status(200).json({ ok: false });
+    }
+
+    await sendDraftNotification({
+      attempt,
+      name,
+      location,
+      checkoutEmail,
+      amountCents,
+      message,
+    });
+    return res.status(200).json({ ok: true });
   }
 
   if (action !== "start") {
