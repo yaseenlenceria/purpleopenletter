@@ -335,8 +335,8 @@ export default async function handler(req, res) {
         keepsake_theme: addKeepsake ? keepsakeTheme : "",
         ...packMessageMetadata(message),
       },
-      success_url: `${origin}/?checkout=confirm&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/?checkout=cancel&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${origin}/openletter?checkout=confirm&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/openletter?checkout=cancel&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
     });
 
     await sendDraftNotification({
