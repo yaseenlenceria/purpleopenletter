@@ -561,54 +561,91 @@
       background: rgba(124, 77, 255, 0.14);
     }
 
+    #printLetterMirror {
+      display: none;
+    }
+
     @media print {
-      body {
+      @page {
+        size: letter;
+        margin: 0.35in;
+      }
+      html, body {
+        width: 100% !important;
+        min-height: 0 !important;
+        height: auto !important;
+        display: block !important;
         background: #ffffff !important;
         padding: 0 !important;
+        margin: 0 !important;
       }
-      #skyCanvas,
-      .hero,
-      .wrap > div:first-child,
-      .row,
-      .field-group,
-      .amount-row,
-      .keepsake-card,
-      .summary-box,
-      .submit-btn,
-      #retryBtn,
-      #statusBox,
-      .footer-note,
-      .footer-links,
-      .paper-actions,
-      .paper-close-btn,
-      .letter-meta-row {
+      body > *:not(#printLetterMirror) {
         display: none !important;
       }
-      .wrap {
-        max-width: none !important;
-        padding: 0 !important;
-        border: none !important;
-        background: #ffffff !important;
-        box-shadow: none !important;
-      }
-      .paper-sheet,
-      .paper-sheet.is-fullscreen {
-        position: static !important;
-        height: auto !important;
-        min-height: 9.5in !important;
-        margin: 0 !important;
-        box-shadow: none !important;
+      #printLetterMirror {
+        display: block !important;
+        position: relative !important;
+        width: 100% !important;
+        min-height: 10.1in !important;
+        box-sizing: border-box !important;
+        background: linear-gradient(180deg, #fdf9ef 0%, #faf3e2 100%) !important;
         border: 1px solid #d9cbe8 !important;
-        border-radius: 8px !important;
-        padding: 0.7in 0.7in 0.6in 0.85in !important;
+        border-radius: 10px !important;
+        padding: 0.6in 0.65in 0.6in 0.92in !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .paper-sheet textarea {
-        height: auto !important;
-        overflow: visible !important;
-        color: #4c2882 !important;
-        resize: none !important;
+      #printLetterMirror::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0.66in;
+        width: 1.5px;
+        background: rgba(214, 118, 138, 0.45) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .print-brand {
+        font-family: "DM Sans", sans-serif;
+        font-size: 9.5pt;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #7c5ea6;
+        margin-bottom: 6px;
+      }
+      .print-heading {
+        font-family: "Kalam", Georgia, cursive;
+        font-size: 20pt;
+        font-weight: 700;
+        color: #2c1e4a;
+        margin: 0 0 18px;
+      }
+      .print-body {
+        font-family: "Kalam", Georgia, cursive;
+        font-size: 13.5pt;
+        line-height: 30px;
+        color: #4c2882;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        min-height: 7.4in;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 29px,
+          rgba(124, 96, 178, 0.34) 29px,
+          rgba(124, 96, 178, 0.34) 30px
+        ) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .print-sig {
+        margin-top: 22px;
+        text-align: right;
+        font-family: "Kalam", Georgia, cursive;
+        font-size: 16pt;
+        font-weight: 700;
+        color: #4d2e82;
       }
     }
 
@@ -1068,6 +1105,13 @@
       <a href="/privacy">Privacy &amp; Disclaimer</a> • <a href="mailto:purpleskycomfort@gmail.com">purpleskycomfort@gmail.com</a>
     </p>
   </main>
+
+  <div id="printLetterMirror" aria-hidden="true">
+    <div class="print-brand">Purple Sky Comfort · Open Letter</div>
+    <div class="print-heading">Write from your heart,</div>
+    <div class="print-body" id="printBody"></div>
+    <div class="print-sig" id="printSig"></div>
+  </div>
 
   <script src="/checkout.js" defer></script>
 </body>

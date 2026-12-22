@@ -202,8 +202,25 @@ if (letterInput && charCount) {
   locationInput?.addEventListener('input', updateWritingFeedback);
 }
 
+function populatePrintMirror() {
+  const printBody = document.getElementById('printBody');
+  const printSig = document.getElementById('printSig');
+  if (printBody && letterInput) {
+    printBody.textContent = letterInput.value || '';
+  }
+  if (printSig) {
+    const n = nameInput?.value.trim() || '';
+    const loc = locationInput?.value.trim() || '';
+    const parts = [n || 'With love', loc].filter(Boolean).join(', ');
+    printSig.textContent = `— ${parts}`;
+  }
+}
+
+window.addEventListener('beforeprint', populatePrintMirror);
+
 paperPrintBtn?.addEventListener('click', () => {
-  autoGrowLetter();
+  window.getSelection?.()?.removeAllRanges();
+  populatePrintMirror();
   window.print();
 });
 
