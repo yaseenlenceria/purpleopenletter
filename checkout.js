@@ -14,15 +14,34 @@ const paperToggleBtn = document.getElementById('paperToggleBtn');
 const nameInput = document.getElementById('name');
 const locationInput = document.getElementById('location');
 const amountInput = document.getElementById('amount_usd');
+const keepsakeToggle = document.getElementById('add_keepsake');
+const keepsakeCard = document.getElementById('keepsakeCard');
+const keepsakeOptions = document.getElementById('keepsakeOptions');
+const armyYearInput = document.getElementById('army_year');
+const favoriteSongInput = document.getElementById('favorite_song');
+const keepsakeThemeInput = document.getElementById('keepsake_theme');
+const KEEPSAKE_USD = 9;
+
+function syncKeepsakeUi() {
+  const checked = Boolean(keepsakeToggle?.checked);
+  if (keepsakeOptions) keepsakeOptions.hidden = !checked;
+  keepsakeCard?.classList.toggle('is-selected', checked);
+  updateButtonAmount();
+}
 
 function updateButtonAmount() {
   const val = Number(amountInput?.value || 8);
-  const shown = Number.isFinite(val) && val >= 4 ? val : 4;
-  submitButton.textContent = `Send Christmas Letter 💜 ($${shown})`;
+  const base = Number.isFinite(val) && val >= 4 ? val : 4;
+  const hasKeepsake = Boolean(keepsakeToggle?.checked);
+  const total = hasKeepsake ? base + KEEPSAKE_USD : base;
+  submitButton.textContent = hasKeepsake
+    ? `Send Letter + Keepsake PDF 💜 ($${total})`
+    : `Send Christmas Letter 💜 ($${total})`;
 }
 
 amountInput?.addEventListener('input', updateButtonAmount);
-updateButtonAmount();
+keepsakeToggle?.addEventListener('change', syncKeepsakeUi);
+syncKeepsakeUi();
 const moodButtons = document.querySelectorAll('.mood-btn');
 const reassuranceNote = document.getElementById('reassuranceNote');
 
@@ -190,6 +209,10 @@ function sendAbandonedDraftIfReady() {
     location: locationInput?.value.trim() || '',
     checkout_email: email,
     amount_usd: Number(amountInput?.value || 8),
+    add_keepsake: Boolean(keepsakeToggle?.checked),
+    army_year: armyYearInput?.value.trim() || '',
+    favorite_song: favoriteSongInput?.value.trim() || '',
+    keepsake_theme: keepsakeThemeInput?.value || 'Midnight Purple & Gold',
     message: letterInput?.value.trim() || '',
   };
   const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
@@ -283,6 +306,7 @@ form.addEventListener('submit', async (event) => {
   attempt ||= crypto.randomUUID();
   const payload = Object.fromEntries(new FormData(form));
   payload.permission_to_share = Boolean(payload.permission_to_share);
+  payload.add_keepsake = Boolean(keepsakeToggle?.checked);
   fields.disabled = true;
   submitButton.textContent = 'Preparing Your Letter…';
   showStatus('pending', 'Opening your secure letter checkout…');

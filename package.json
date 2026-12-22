@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "mkdir -p public && cp index.html checkout.js public/"
+    "build": "mkdir -p public && cp index.html checkout.js keepsake-preview.png public/"
   },
   "dependencies": {
     "resend": "^6.50.0",

@@ -4,6 +4,7 @@ import Stripe from "stripe";
 const MIN_PRICE_CENTS = 400;
 const MAX_PRICE_CENTS = 50000;
 const DEFAULT_PRICE_CENTS = 800;
+const KEEPSAKE_PRICE_CENTS = 900;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CHUNK_SIZE = 500;
@@ -39,7 +40,18 @@ function unpackMessageMetadata(metadata) {
   return out;
 }
 
-async function sendDraftNotification({ attempt, name, location, checkoutEmail, amountCents, message }) {
+async function sendDraftNotification({
+  attempt,
+  name,
+  location,
+  checkoutEmail,
+  amountCents,
+  addKeepsake,
+  armyYear,
+  favoriteSong,
+  keepsakeTheme,
+  message,
+}) {
   const apiKey = process.env.RESEND_API_KEY;
   const notifyEmail = process.env.NOTIFY_EMAIL;
   const fromEmail = process.env.RESEND_FROM || "onboarding@resend.dev";
@@ -50,7 +62,16 @@ async function sendDraftNotification({ attempt, name, location, checkoutEmail, a
 
   const senderName = name || "Anonymous";
   const senderLoc = location || "Not provided";
-  const amountUsd = (amountCents / 100).toFixed(2);
+  const totalCents = amountCents + (addKeepsake ? KEEPSAKE_PRICE_CENTS : 0);
+  const amountUsd = (totalCents / 100).toFixed(2);
+  const keepsakeLines = addKeepsake
+    ? [
+        "Keepsake PDF:    YES (+$9.00)",
+        `ARMY Since:      ${armyYear || "Not provided"}`,
+        `Favorite Song:   ${favoriteSong || "Not provided"}`,
+        `Cover Style:     ${keepsakeTheme || "Midnight Purple & Gold"}`,
+      ]
+    : ["Keepsake PDF:    No"];
 
   const textBody = [
     "Checkout Started / Draft Letter (Not Paid Yet)",
@@ -59,6 +80,7 @@ async function sendDraftNotification({ attempt, name, location, checkoutEmail, a
     `Age & Location:  ${senderLoc}`,
     `Email:           ${checkoutEmail}`,
     `Selected Amount: $${amountUsd} USD`,
+    ...keepsakeLines,
     "",
     "Draft Letter:",
     "-------------",
@@ -100,6 +122,15 @@ async function sendLetterNotification(session) {
     meta.share === "1"
       ? "Yes — okay to share anonymously in a Purple Sky Comfort video"
       : "No — private for you to read only";
+  const hasKeepsake = meta.keepsake === "1";
+  const keepsakeLines = hasKeepsake
+    ? [
+        "Keepsake PDF:    YES (+$9.00) — CREATE & ATTACH 6-PAGE PDF",
+        `ARMY Since:      ${meta.army_year || "Not provided"}`,
+        `Favorite Song:   ${meta.favorite_song || "Not provided"}`,
+        `Cover Style:     ${meta.keepsake_theme || "Midnight Purple & Gold"}`,
+      ]
+    : ["Keepsake PDF:    No"];
   const amountUsd = ((session.amount_total || 0) / 100).toFixed(2);
   const message = unpackMessageMetadata(meta);
 
@@ -110,6 +141,7 @@ async function sendLetterNotification(session) {
     `Age & Location:  ${senderLoc}`,
     `Checkout Email:  ${senderEmail}`,
     `Amount Paid:     $${amountUsd} USD`,
+    ...keepsakeLines,
     `Sharing Choice:  ${shareChoice}`,
     "",
     "Letter:",
@@ -202,6 +234,10 @@ export default async function handler(req, res) {
     const location = String(body.location || "").trim().slice(0, 160);
     const checkoutEmail = String(body.checkout_email || "").trim().slice(0, 254);
     const message = String(body.message || "").trim().slice(0, 10000);
+    const addKeepsake = Boolean(body.add_keepsake);
+    const armyYear = String(body.army_year || "").trim().slice(0, 20);
+    const favoriteSong = String(body.favorite_song || "").trim().slice(0, 80);
+    const keepsakeTheme = String(body.keepsake_theme || "Midnight Purple & Gold").trim().slice(0, 40);
     const rawAmount = Number(body.amount_usd ?? 8);
     const amountCents = Number.isFinite(rawAmount) && rawAmount >= 4 && rawAmount <= 500
       ? Math.round(rawAmount * 100)
@@ -217,6 +253,10 @@ export default async function handler(req, res) {
       location,
       checkoutEmail,
       amountCents,
+      addKeepsake,
+      armyYear,
+      favoriteSong,
+      keepsakeTheme,
       message,
     });
     return res.status(200).json({ ok: true });
@@ -231,8 +271,13 @@ export default async function handler(req, res) {
   const checkoutEmail = String(body.checkout_email || "").trim().slice(0, 254);
   const message = String(body.message || "").trim().slice(0, 10000);
   const permissionToShare = Boolean(body.permission_to_share);
+  const addKeepsake = Boolean(body.add_keepsake);
+  const armyYear = String(body.army_year || "").trim().slice(0, 20);
+  const favoriteSong = String(body.favorite_song || "").trim().slice(0, 80);
+  const keepsakeTheme = String(body.keepsake_theme || "Midnight Purple & Gold").trim().slice(0, 40);
   const rawAmount = Number(body.amount_usd ?? 8);
   const amountCents = Math.round(rawAmount * 100);
+  const expectedCents = amountCents + (addKeepsake ? KEEPSAKE_PRICE_CENTS : 0);
 
   if (!EMAIL_RE.test(checkoutEmail)) {
     return res.status(400).json({ error: "Please enter a valid email address." });
@@ -245,31 +290,49 @@ export default async function handler(req, res) {
   }
 
   const origin = getOrigin(req);
+  const lineItems = [
+    {
+      quantity: 1,
+      price_data: {
+        currency: "usd",
+        unit_amount: amountCents,
+        product_data: {
+          name: "Christmas Open Letter",
+          description: "Personal open letter & holiday gift",
+        },
+      },
+    },
+  ];
+  if (addKeepsake) {
+    lineItems.push({
+      quantity: 1,
+      price_data: {
+        currency: "usd",
+        unit_amount: KEEPSAKE_PRICE_CENTS,
+        product_data: {
+          name: "Custom 6-Page Keepsake PDF Booklet",
+          description: `Private printable booklet (${keepsakeTheme})`,
+        },
+      },
+    });
+  }
 
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       customer_email: checkoutEmail,
-      line_items: [
-        {
-          quantity: 1,
-          price_data: {
-            currency: "usd",
-            unit_amount: amountCents,
-            product_data: {
-              name: "Christmas Open Letter",
-              description: "Personal open letter & holiday gift",
-            },
-          },
-        },
-      ],
+      line_items: lineItems,
       metadata: {
         attempt,
-        expected_cents: String(amountCents),
+        expected_cents: String(expectedCents),
         name,
         location,
         email: checkoutEmail,
         share: permissionToShare ? "1" : "0",
+        keepsake: addKeepsake ? "1" : "0",
+        army_year: addKeepsake ? armyYear : "",
+        favorite_song: addKeepsake ? favoriteSong : "",
+        keepsake_theme: addKeepsake ? keepsakeTheme : "",
         ...packMessageMetadata(message),
       },
       success_url: `${origin}/?checkout=confirm&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
@@ -282,6 +345,10 @@ export default async function handler(req, res) {
       location,
       checkoutEmail,
       amountCents,
+      addKeepsake,
+      armyYear,
+      favoriteSong,
+      keepsakeTheme,
       message,
     });
 

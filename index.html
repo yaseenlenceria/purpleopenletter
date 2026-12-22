@@ -543,6 +543,150 @@
       cursor: pointer;
     }
 
+    /* Optional Keepsake PDF Booklet Upsell */
+    .keepsake-card {
+      margin-bottom: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(84, 52, 130, 0.34), rgba(29, 18, 52, 0.72));
+      border: 1px solid rgba(255, 217, 125, 0.36);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .keepsake-card.is-selected {
+      border-color: var(--gold);
+      box-shadow: 0 14px 34px rgba(247, 184, 75, 0.18), inset 0 0 0 1px rgba(255, 217, 125, 0.28);
+    }
+
+    .keepsake-top {
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .keepsake-preview-img {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+    }
+
+    .keepsake-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(255, 217, 125, 0.12);
+      border: 1px solid rgba(255, 217, 125, 0.32);
+      border-radius: 999px;
+      padding: 3px 9px;
+      margin-bottom: 6px;
+    }
+
+    .keepsake-title {
+      margin: 0 0 6px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.15;
+      color: #fff8ee;
+    }
+
+    .keepsake-desc {
+      margin: 0 0 10px;
+      font-size: 12.8px;
+      line-height: 1.48;
+      color: rgba(235, 224, 250, 0.88);
+    }
+
+    .keepsake-toggle {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 217, 125, 0.1);
+      border: 1px solid rgba(255, 217, 125, 0.34);
+      color: #fff4d2;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .keepsake-toggle input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .keepsake-options {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(212, 184, 255, 0.18);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .keepsake-options[hidden] {
+      display: none;
+    }
+
+    .keepsake-options .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .keepsake-options label {
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: rgba(236, 224, 252, 0.86);
+      display: block;
+    }
+
+    .keepsake-options select {
+      width: 100%;
+      background: rgba(11, 6, 22, 0.72);
+      border: 1px solid rgba(212, 184, 255, 0.24);
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 14.5px;
+      padding: 11px 12px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .keepsake-options select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 217, 125, 0.15);
+    }
+
+    .keepsake-note {
+      margin: 0;
+      font-size: 11.5px;
+      color: rgba(218, 204, 240, 0.72);
+    }
+
+    @media (max-width: 600px) {
+      .keepsake-top {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+      .keepsake-preview-img {
+        max-width: 220px;
+        margin: 0 auto 4px;
+      }
+      .keepsake-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
     button.submit-btn {
       position: relative;
       overflow: hidden;
@@ -702,6 +846,50 @@
             <input id="amount_usd" name="amount_usd" type="number" min="4" max="500" step="1" value="8" required />
           </div>
         </div>
+
+        <section class="keepsake-card" id="keepsakeCard" aria-label="Optional Custom Keepsake PDF Booklet">
+          <div class="keepsake-top">
+            <img
+              src="/keepsake-preview.png"
+              alt="Preview of a personalized 6-page Purple Sky Comfort keepsake PDF booklet"
+              class="keepsake-preview-img"
+              loading="lazy"
+            />
+            <div>
+              <span class="keepsake-badge">Optional Keepsake • +$9</span>
+              <h2 class="keepsake-title">Your Private 6-Page Keepsake PDF Booklet</h2>
+              <p class="keepsake-desc">
+                A printable, custom keepsake created from your letter with your name, ARMY year, favorite song, and gentle chapters to re-read anytime. Emailed privately with your reply.
+              </p>
+              <label class="keepsake-toggle" for="add_keepsake">
+                <input id="add_keepsake" name="add_keepsake" type="checkbox" />
+                <span>Yes, add my custom Keepsake PDF (+$9)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="keepsake-options" id="keepsakeOptions" hidden>
+            <div>
+              <label for="army_year">Year you became ARMY (optional)</label>
+              <input id="army_year" name="army_year" type="text" maxlength="20" placeholder="e.g. 2016 or 2018" />
+            </div>
+            <div>
+              <label for="favorite_song">Favorite BTS song (optional)</label>
+              <input id="favorite_song" name="favorite_song" type="text" maxlength="80" placeholder="e.g. Spring Day, Save ME" />
+            </div>
+            <div class="full-span">
+              <label for="keepsake_theme">Cover Style</label>
+              <select id="keepsake_theme" name="keepsake_theme">
+                <option value="Midnight Purple & Gold">Midnight Purple &amp; Gold (Shown above)</option>
+                <option value="Soft Lavender Cream">Soft Lavender Cream</option>
+                <option value="Winter Starlight">Winter Starlight</option>
+              </select>
+            </div>
+            <p class="keepsake-note full-span">
+              A private fan-made keepsake by Purple Sky Comfort. Never shared publicly.
+            </p>
+          </div>
+        </section>
 
         <button type="submit" id="submitBtn" class="submit-btn">Send Christmas Letter 💜 ($8)</button>
       </fieldset>
