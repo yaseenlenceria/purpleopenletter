@@ -39,6 +39,50 @@ function unpackMessageMetadata(metadata) {
   return out;
 }
 
+async function sendDraftNotification({ attempt, name, location, checkoutEmail, amountCents, message }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const notifyEmail = process.env.NOTIFY_EMAIL;
+  const fromEmail = process.env.RESEND_FROM || "onboarding@resend.dev";
+
+  if (!apiKey || !notifyEmail) {
+    return;
+  }
+
+  const senderName = name || "Anonymous";
+  const senderLoc = location || "Not provided";
+  const amountUsd = (amountCents / 100).toFixed(2);
+
+  const textBody = [
+    "Checkout Started / Draft Letter (Not Paid Yet)",
+    "==============================================",
+    `Name / Nickname: ${senderName}`,
+    `Age & Location:  ${senderLoc}`,
+    `Email:           ${checkoutEmail}`,
+    `Selected Amount: $${amountUsd} USD`,
+    "",
+    "Draft Letter:",
+    "-------------",
+    message,
+  ].join("\n");
+
+  try {
+    const resend = new Resend(apiKey);
+    await resend.emails.send(
+      {
+        from: fromEmail,
+        to: notifyEmail,
+        subject: `Draft / Checkout Started ($${amountUsd}) — ${senderName}`,
+        text: textBody,
+      },
+      {
+        idempotencyKey: `purple-sky-draft-${attempt}`,
+      },
+    );
+  } catch (err) {
+    console.error("Resend draft error:", err.message || err);
+  }
+}
+
 async function sendLetterNotification(session) {
   const apiKey = process.env.RESEND_API_KEY;
   const notifyEmail = process.env.NOTIFY_EMAIL;
@@ -205,6 +249,15 @@ export default async function handler(req, res) {
       },
       success_url: `${origin}/?checkout=confirm&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/?checkout=cancel&attempt=${attempt}&session_id={CHECKOUT_SESSION_ID}`,
+    });
+
+    await sendDraftNotification({
+      attempt,
+      name,
+      location,
+      checkoutEmail,
+      amountCents,
+      message,
     });
 
     return res.status(200).json({ url: session.url, session_id: session.id, state: "pending" });
