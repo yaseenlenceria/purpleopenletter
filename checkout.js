@@ -20,11 +20,15 @@ const keepsakeOptions = document.getElementById('keepsakeOptions');
 const armyYearInput = document.getElementById('army_year');
 const favoriteSongInput = document.getElementById('favorite_song');
 const keepsakeThemeInput = document.getElementById('keepsake_theme');
+const summaryBase = document.getElementById('summaryBase');
+const summaryKeepsakeRow = document.getElementById('summaryKeepsakeRow');
+const summaryTotal = document.getElementById('summaryTotal');
 const KEEPSAKE_USD = 9;
 
 function syncKeepsakeUi() {
   const checked = Boolean(keepsakeToggle?.checked);
   if (keepsakeOptions) keepsakeOptions.hidden = !checked;
+  if (summaryKeepsakeRow) summaryKeepsakeRow.hidden = !checked;
   keepsakeCard?.classList.toggle('is-selected', checked);
   updateButtonAmount();
 }
@@ -34,9 +38,11 @@ function updateButtonAmount() {
   const base = Number.isFinite(val) && val >= 4 ? val : 4;
   const hasKeepsake = Boolean(keepsakeToggle?.checked);
   const total = hasKeepsake ? base + KEEPSAKE_USD : base;
+  if (summaryBase) summaryBase.textContent = `$${base}`;
+  if (summaryTotal) summaryTotal.textContent = `$${total}`;
   submitButton.textContent = hasKeepsake
-    ? `Send Letter + Keepsake PDF 💜 ($${total})`
-    : `Send Christmas Letter 💜 ($${total})`;
+    ? `Send My Letter + Keepsake PDF 💜 ($${total})`
+    : `Send My Letter 💜 ($${total})`;
 }
 
 amountInput?.addEventListener('input', updateButtonAmount);
@@ -315,7 +321,6 @@ form.addEventListener('submit', async (event) => {
   setPaperFullscreen(false);
   attempt ||= crypto.randomUUID();
   const payload = Object.fromEntries(new FormData(form));
-  payload.permission_to_share = Boolean(payload.permission_to_share);
   payload.add_keepsake = Boolean(keepsakeToggle?.checked);
   fields.disabled = true;
   submitButton.textContent = 'Preparing Your Letter…';

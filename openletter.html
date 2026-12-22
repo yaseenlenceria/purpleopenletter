@@ -754,6 +754,36 @@
       color: rgba(210, 196, 236, 0.56);
     }
 
+    .summary-box {
+      margin: 0 0 14px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 184, 255, 0.22);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .summary-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 0;
+    }
+
+    .summary-line.total {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(212, 184, 255, 0.18);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff6dc;
+    }
+
+    .summary-line[hidden] {
+      display: none;
+    }
+
     .footer-links a {
       color: rgba(232, 214, 255, 0.78);
       text-decoration: none;
@@ -771,53 +801,18 @@
   <main class="wrap">
     <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;">
       <a href="/" style="color:rgba(232,214,255,0.82);text-decoration:none;">← Purple Sky Home</a>
-      <a href="/shop" style="color:#ffd97d;text-decoration:none;">Shop Keepsakes</a>
+      <a href="/shop" style="color:#ffd97d;text-decoration:none;">Keepsake Shop</a>
     </div>
     <div class="hero">
-      <div class="floating-envelope">🎄</div>
-      <div class="pill">🎄 Christmas Open Letter</div>
-      <h1>Your Heart Is Safe This Christmas</h1>
+      <div class="pill">💜 Open Letter</div>
+      <h1>Write From Your Heart.<br/>You Will Be Heard.</h1>
       <p class="subtitle">
-        A quiet Christmas letter pad for whatever you have been carrying. <strong>Every word is answered personally within 24 to 48 hours.</strong>
+        Take a quiet moment and share whatever you have been carrying. Every letter stays private and receives a warm personal reply within 24 to 48 hours.
       </p>
-    </div>
-
-    <div class="mood-section">
-      <div class="mood-label">What brings you here? (tap one)</div>
-      <div class="mood-grid">
-        <button type="button" class="mood-btn" data-mood="survived">
-          <span class="mood-emoji">💜</span> Hard season
-        </button>
-        <button type="button" class="mood-btn" data-mood="lonely">
-          <span class="mood-emoji">🌙</span> Feeling alone
-        </button>
-        <button type="button" class="mood-btn" data-mood="silver">
-          <span class="mood-emoji">✨</span> Silver ARMY
-        </button>
-      </div>
-      <div class="reassurance-note" id="reassuranceNote">
-        Even when it felt like nobody noticed, your story matters here.
-      </div>
     </div>
 
     <form id="letterForm" method="post">
       <fieldset id="letterFields" disabled>
-        <div class="row">
-          <div>
-            <label for="name">Name or Nickname (optional)</label>
-            <input id="name" name="name" type="text" maxlength="120" placeholder="e.g. Sarah, or Anonymous" />
-          </div>
-          <div>
-            <label for="location">Age &amp; Where You’re From (optional)</label>
-            <input id="location" name="location" type="text" maxlength="160" placeholder="e.g. 64, Texas" />
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label for="checkout_email">Your Email (for your receipt &amp; personal reply)</label>
-          <input id="checkout_email" name="checkout_email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
-        </div>
-
         <span id="paperAnchor" hidden></span>
         <div class="paper-sheet" id="paperSheet">
           <div class="paper-sheet-head">
@@ -829,19 +824,35 @@
             name="message"
             required
             maxlength="10000"
-            placeholder="Take a slow breath and write whatever is on your heart tonight... Every feeling is welcome here."
+            placeholder="Take a slow breath. No rush at all. Tell us how you are feeling, how BTS found you, or whatever is quietly on your mind tonight..."
           ></textarea>
           <div class="live-signature" id="liveSignature" aria-hidden="true"></div>
           <div class="letter-meta-row">
-            <span id="writingWhisper" class="writing-whisper">Take your time. Every word is safe here.</span>
+            <span id="writingWhisper" class="writing-whisper">Every word is read with care and kept strictly private.</span>
             <span><span id="charCount">0</span> / 10,000</span>
           </div>
         </div>
 
+        <div class="row">
+          <div>
+            <label for="name">Your name or nickname (optional)</label>
+            <input id="name" name="name" type="text" maxlength="120" placeholder="e.g. Robbi, or Anonymous" />
+          </div>
+          <div>
+            <label for="location">Age &amp; where you are from (optional)</label>
+            <input id="location" name="location" type="text" maxlength="160" placeholder="e.g. 55, Texas" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="checkout_email">Your email (where we send your personal reply)</label>
+          <input id="checkout_email" name="checkout_email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
+        </div>
+
         <div class="amount-row">
           <div class="amount-label-wrap">
-            Choose Your Gift Amount
-            <span class="amount-sub">Min $4 • Supports this space &amp; your 24–48h personal reply</span>
+            Support Amount
+            <span class="amount-sub">$8 suggested • Minimum $4</span>
           </div>
           <div class="amount-input-wrap">
             <span class="amount-dollar">$</span>
@@ -858,14 +869,14 @@
               loading="lazy"
             />
             <div>
-              <span class="keepsake-badge">Optional Keepsake • +$9</span>
-              <h2 class="keepsake-title">Your Private 6-Page Keepsake PDF Booklet</h2>
+              <span class="keepsake-badge">Optional • +$9</span>
+              <h2 class="keepsake-title">Keep This Letter Forever</h2>
               <p class="keepsake-desc">
-                A printable, custom keepsake created from your letter with your name, ARMY year, favorite song, and gentle chapters to re-read anytime. Emailed privately with your reply.
+                Add a private 6-page printable Keepsake PDF booklet written from your words, with your name and chosen cover style.
               </p>
               <label class="keepsake-toggle" for="add_keepsake">
                 <input id="add_keepsake" name="add_keepsake" type="checkbox" />
-                <span>Yes, add my custom Keepsake PDF (+$9)</span>
+                <span>Add my 6-page Keepsake PDF (+$9)</span>
               </label>
             </div>
           </div>
@@ -873,27 +884,39 @@
           <div class="keepsake-options" id="keepsakeOptions" hidden>
             <div>
               <label for="army_year">Year you became ARMY (optional)</label>
-              <input id="army_year" name="army_year" type="text" maxlength="20" placeholder="e.g. 2016 or 2018" />
+              <input id="army_year" name="army_year" type="text" maxlength="20" placeholder="e.g. 2016" />
             </div>
             <div>
               <label for="favorite_song">Favorite BTS song (optional)</label>
               <input id="favorite_song" name="favorite_song" type="text" maxlength="80" placeholder="e.g. Spring Day, Save ME" />
             </div>
             <div class="full-span">
-              <label for="keepsake_theme">Cover Style</label>
+              <label for="keepsake_theme">Cover style</label>
               <select id="keepsake_theme" name="keepsake_theme">
                 <option value="Midnight Purple & Gold">Midnight Purple &amp; Gold (Shown above)</option>
                 <option value="Soft Lavender Cream">Soft Lavender Cream</option>
                 <option value="Winter Starlight">Winter Starlight</option>
               </select>
             </div>
-            <p class="keepsake-note full-span">
-              A private fan-made keepsake by Purple Sky Comfort. Never shared publicly.
-            </p>
           </div>
         </section>
 
-        <button type="submit" id="submitBtn" class="submit-btn">Send Christmas Letter 💜 ($8)</button>
+        <div class="summary-box" aria-live="polite">
+          <div class="summary-line">
+            <span>Open Letter &amp; personal reply</span>
+            <span id="summaryBase">$8</span>
+          </div>
+          <div class="summary-line" id="summaryKeepsakeRow" hidden>
+            <span>Private 6-page Keepsake PDF</span>
+            <span>+$9</span>
+          </div>
+          <div class="summary-line total">
+            <span>Total today</span>
+            <span id="summaryTotal">$8</span>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">Send My Letter 💜 ($8)</button>
       </fieldset>
     </form>
 
@@ -901,7 +924,7 @@
     <div id="statusBox" class="status" role="status" tabindex="-1"></div>
     <button type="button" id="retryBtn" class="submit-btn" hidden>Check Payment Status</button>
 
-    <p class="footer-note">Secured by Stripe • Wishing you a peaceful, warm Christmas.</p>
+    <p class="footer-note">Secure payment by Stripe • Private forever • Add purpleskycomfort@gmail.com to contacts so your reply arrives safely.</p>
     <p class="footer-links">
       <a href="/privacy">Privacy &amp; Disclaimer</a> • <a href="mailto:purpleskycomfort@gmail.com">purpleskycomfort@gmail.com</a>
     </p>

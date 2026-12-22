@@ -71,7 +71,7 @@ async function sendDraftNotification({
         `Favorite Song:   ${favoriteSong || "Not provided"}`,
         `Cover Style:     ${keepsakeTheme || "Midnight Purple & Gold"}`,
       ]
-    : ["Keepsake PDF:    No"];
+    : [];
 
   const textBody = [
     "Checkout Started / Draft Letter (Not Paid Yet)",
@@ -79,11 +79,11 @@ async function sendDraftNotification({
     `Name / Nickname: ${senderName}`,
     `Age & Location:  ${senderLoc}`,
     `Email:           ${checkoutEmail}`,
-    `Selected Amount: $${amountUsd} USD`,
+    `Total Amount:    $${amountUsd} USD`,
     ...keepsakeLines,
     "",
-    "Draft Letter:",
-    "-------------",
+    "Letter:",
+    "-------",
     message || "(Entered email and left before writing)",
   ].join("\n");
 
@@ -118,10 +118,6 @@ async function sendLetterNotification(session) {
   const senderName = meta.name || "Anonymous";
   const senderLoc = meta.location || "Not provided";
   const senderEmail = meta.email || session.customer_details?.email || session.customer_email || "Not provided";
-  const shareChoice =
-    meta.share === "1"
-      ? "Yes — okay to share anonymously in a Purple Sky Comfort video"
-      : "No — private for you to read only";
   const hasKeepsake = meta.keepsake === "1";
   const keepsakeLines = hasKeepsake
     ? [
@@ -130,19 +126,18 @@ async function sendLetterNotification(session) {
         `Favorite Song:   ${meta.favorite_song || "Not provided"}`,
         `Cover Style:     ${meta.keepsake_theme || "Midnight Purple & Gold"}`,
       ]
-    : ["Keepsake PDF:    No"];
+    : [];
   const amountUsd = ((session.amount_total || 0) / 100).toFixed(2);
   const message = unpackMessageMetadata(meta);
 
   const textBody = [
-    "New Christmas Open Letter",
-    "=========================",
+    "New Open Letter — Purple Sky Comfort",
+    "====================================",
     `Name / Nickname: ${senderName}`,
     `Age & Location:  ${senderLoc}`,
-    `Checkout Email:  ${senderEmail}`,
+    `Email:           ${senderEmail}`,
     `Amount Paid:     $${amountUsd} USD`,
     ...keepsakeLines,
-    `Sharing Choice:  ${shareChoice}`,
     "",
     "Letter:",
     "-------",
