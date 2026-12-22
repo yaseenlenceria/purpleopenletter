@@ -482,12 +482,13 @@
       -webkit-overflow-scrolling: touch;
       font-size: 18px;
       line-height: 32px;
+      padding: 6px 4px 0;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
         transparent 31px,
-        rgba(124, 110, 165, 0.24) 31px,
-        rgba(124, 110, 165, 0.24) 32px
+        rgba(124, 96, 178, 0.28) 31px,
+        rgba(124, 96, 178, 0.28) 32px
       );
     }
 
@@ -520,7 +521,7 @@
       font-size: 16px;
       font-weight: 400;
       line-height: 28px;
-      padding: 0 4px;
+      padding: 4px 4px 0;
       color: #4c2882;
       caret-color: #6d28d9;
       background-color: transparent;
@@ -528,8 +529,8 @@
         to bottom,
         transparent 0px,
         transparent 27px,
-        rgba(124, 96, 178, 0.24) 27px,
-        rgba(124, 96, 178, 0.24) 28px
+        rgba(124, 96, 178, 0.28) 27px,
+        rgba(124, 96, 178, 0.28) 28px
       );
       background-position: 0 0;
       background-attachment: local;
@@ -588,31 +589,30 @@
         width: 100% !important;
         min-height: 10.1in !important;
         box-sizing: border-box !important;
-        background: linear-gradient(180deg, #fdf9ef 0%, #faf3e2 100%) !important;
-        border: 1px solid #d9cbe8 !important;
+        background: #fdf9ef !important;
+        border: 1px solid #d5c6e6 !important;
+        border-left: 1px solid #d5c6e6 !important;
         border-radius: 10px !important;
-        padding: 0.6in 0.65in 0.6in 0.92in !important;
+        padding: 0.55in 0.6in 0.55in 0.9in !important;
+        overflow: hidden !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      #printLetterMirror::before {
-        content: "";
+      .print-margin-line {
         position: absolute;
         top: 0;
         bottom: 0;
-        left: 0.66in;
-        width: 1.5px;
-        background: rgba(214, 118, 138, 0.45) !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        left: 0.64in;
+        width: 0;
+        border-left: 1.5px solid #df9fae !important;
       }
       .print-brand {
         font-family: "DM Sans", sans-serif;
-        font-size: 9.5pt;
+        font-size: 9pt;
         letter-spacing: 0.16em;
         text-transform: uppercase;
         color: #7c5ea6;
-        margin-bottom: 6px;
+        margin-bottom: 4px;
       }
       .print-heading {
         font-family: "Kalam", Georgia, cursive;
@@ -621,26 +621,35 @@
         color: #2c1e4a;
         margin: 0 0 18px;
       }
+      .print-lined-area {
+        position: relative;
+        min-height: 7.5in;
+      }
+      .print-rules {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .print-rule-line {
+        height: 30px;
+        box-sizing: border-box;
+        border-bottom: 1px solid #cabbe0 !important;
+      }
       .print-body {
+        position: relative;
+        z-index: 1;
         font-family: "Kalam", Georgia, cursive;
-        font-size: 13.5pt;
+        font-size: 13pt;
         line-height: 30px;
+        padding-top: 5px;
         color: #4c2882;
         white-space: pre-wrap;
         word-wrap: break-word;
-        min-height: 7.4in;
-        background-image: repeating-linear-gradient(
-          to bottom,
-          transparent 0px,
-          transparent 29px,
-          rgba(124, 96, 178, 0.34) 29px,
-          rgba(124, 96, 178, 0.34) 30px
-        ) !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        min-height: 7.5in;
       }
       .print-sig {
-        margin-top: 22px;
+        margin-top: 18px;
         text-align: right;
         font-family: "Kalam", Georgia, cursive;
         font-size: 16pt;
@@ -1107,9 +1116,13 @@
   </main>
 
   <div id="printLetterMirror" aria-hidden="true">
+    <div class="print-margin-line"></div>
     <div class="print-brand">Purple Sky Comfort · Open Letter</div>
     <div class="print-heading">Write from your heart,</div>
-    <div class="print-body" id="printBody"></div>
+    <div class="print-lined-area">
+      <div class="print-rules" id="printRules"></div>
+      <div class="print-body" id="printBody"></div>
+    </div>
     <div class="print-sig" id="printSig"></div>
   </div>
 

@@ -205,6 +205,7 @@ if (letterInput && charCount) {
 function populatePrintMirror() {
   const printBody = document.getElementById('printBody');
   const printSig = document.getElementById('printSig');
+  const printRules = document.getElementById('printRules');
   if (printBody && letterInput) {
     printBody.textContent = letterInput.value || '';
   }
@@ -213,6 +214,10 @@ function populatePrintMirror() {
     const loc = locationInput?.value.trim() || '';
     const parts = [n || 'With love', loc].filter(Boolean).join(', ');
     printSig.textContent = `— ${parts}`;
+  }
+  if (printRules) {
+    const lines = Math.max(24, Math.ceil((printBody?.scrollHeight || 720) / 30));
+    printRules.innerHTML = Array.from({ length: lines }, () => '<div class="print-rule-line"></div>').join('');
   }
 }
 
