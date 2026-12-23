@@ -41,7 +41,7 @@ function updateButtonAmount() {
   const hasKeepsake = false;
   const total = base;
   if (summaryTotal) summaryTotal.textContent = `$${total}`;
-  submitButton.textContent = `Send My Letter 💜 ($${total})`;
+  submitButton.textContent = `Send Letter & Holiday Gift 🎄💜 ($${total})`;
 }
 
 amountInput?.addEventListener('input', updateButtonAmount);

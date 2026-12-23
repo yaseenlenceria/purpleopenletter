@@ -100,6 +100,25 @@
       100% { transform: translate(3%, 2%) rotate(4deg); }
     }
 
+    .wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #7c3aed 0%, #ffd97d 25%, #c084fc 50%, #ffd97d 75%, #7c3aed 100%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .festive-line {
+      font-size: 13px;
+      color: rgba(255, 226, 150, 0.88);
+      letter-spacing: 0.14em;
+      margin-bottom: 10px;
+    }
+
     .hero {
       text-align: center;
       margin-bottom: 16px;
@@ -1013,10 +1032,11 @@
 
   <main class="wrap">
     <div class="hero">
-      <div class="pill">💜 Open Letter</div>
+      <div class="festive-line">✦ 🎄 ✦ 💜 ✦ ❄️ ✦</div>
+      <div class="pill">🎄💜 Christmas Open Letter</div>
       <h1>Write From Your Heart.<br/>You Will Be Heard.</h1>
       <p class="subtitle">
-        Take a quiet moment and share whatever you have been carrying. Every letter stays private and receives a warm personal reply within 24 to 48 hours.
+        A quiet, cozy corner under the purple sky this Christmas. Share whatever you have been carrying, and receive a warm personal reply within 24 to 48 hours.
       </p>
     </div>
 
@@ -1062,10 +1082,10 @@
           <input id="checkout_email" name="checkout_email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
         </div>
 
-        <div class="amount-row">
+        <div class="amount-row" style="border-color:rgba(255,217,125,0.34);background:rgba(124,77,255,0.12);">
           <div class="amount-label-wrap">
-            Support Amount
-            <span class="amount-sub">$8 suggested • Minimum $4</span>
+            🎁 A Little Christmas Gift for Purple Sky 7
+            <span class="amount-sub">Helps keep this quiet purple corner alive • $8 suggested (Min $4)</span>
           </div>
           <div class="amount-input-wrap">
             <span class="amount-dollar">$</span>
@@ -1073,14 +1093,14 @@
           </div>
         </div>
 
-        <div class="summary-box" aria-live="polite">
+        <div class="summary-box" aria-live="polite" style="border-color:rgba(255,217,125,0.26);">
           <div class="summary-line total" style="margin-top:0;padding-top:0;border-top:none;">
-            <span>Total today (Open Letter &amp; personal reply)</span>
+            <span>Holiday gift (Open Letter &amp; personal reply)</span>
             <span id="summaryTotal">$8</span>
           </div>
         </div>
 
-        <button type="submit" id="submitBtn" class="submit-btn">Send My Letter 💜 ($8)</button>
+        <button type="submit" id="submitBtn" class="submit-btn">Send Letter &amp; Holiday Gift 🎄💜 ($8)</button>
       </fieldset>
     </form>
 
@@ -1088,7 +1108,7 @@
     <div id="statusBox" class="status" role="status" tabindex="-1"></div>
     <button type="button" id="retryBtn" class="submit-btn" hidden>Check Payment Status</button>
 
-    <p class="footer-note">Secure payment by Stripe • Your letter stays private forever.</p>
+    <p class="footer-note">Secure checkout by Stripe • Private forever • Wishing you a peaceful, warm Christmas. ✨</p>
     <p class="footer-links">
       <a href="/privacy">Privacy &amp; Disclaimer</a>
     </p>
