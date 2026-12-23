@@ -521,9 +521,24 @@
       .paper-sheet.is-fullscreen::before {
         left: 24px;
       }
+      .paper-sheet-head {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
       .paper-sheet label {
-        font-size: 16.5px;
-        white-space: nowrap;
+        font-size: 17px;
+        white-space: normal;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .paper-actions {
+        max-width: 100%;
+        flex-wrap: wrap;
+      }
+      .paper-print-btn,
+      .paper-toggle-btn {
+        font-size: 11.5px;
+        padding: 5px 10px;
       }
     }
 
@@ -997,10 +1012,6 @@
   <canvas id="skyCanvas" aria-hidden="true"></canvas>
 
   <main class="wrap">
-    <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;">
-      <a href="/" style="color:rgba(232,214,255,0.82);text-decoration:none;">← Purple Sky Home</a>
-      <a href="/shop" style="color:#ffd97d;text-decoration:none;">Keepsake Shop</a>
-    </div>
     <div class="hero">
       <div class="pill">💜 Open Letter</div>
       <h1>Write From Your Heart.<br/>You Will Be Heard.</h1>
@@ -1062,58 +1073,9 @@
           </div>
         </div>
 
-        <section class="keepsake-card" id="keepsakeCard" aria-label="Optional Custom Keepsake PDF Booklet">
-          <div class="keepsake-top">
-            <img
-              src="/keepsake-preview.png"
-              alt="Preview of a personalized 6-page Purple Sky Comfort keepsake PDF booklet"
-              class="keepsake-preview-img"
-              loading="lazy"
-            />
-            <div>
-              <span class="keepsake-badge">Optional • +$9</span>
-              <h2 class="keepsake-title">Keep This Letter Forever</h2>
-              <p class="keepsake-desc">
-                Add a private 6-page printable Keepsake PDF booklet written from your words, with your name and chosen cover style.
-              </p>
-              <label class="keepsake-toggle" for="add_keepsake">
-                <input id="add_keepsake" name="add_keepsake" type="checkbox" />
-                <span>Add my 6-page Keepsake PDF (+$9)</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="keepsake-options" id="keepsakeOptions" hidden>
-            <div>
-              <label for="army_year">Year you became ARMY (optional)</label>
-              <input id="army_year" name="army_year" type="text" maxlength="20" placeholder="e.g. 2016" />
-            </div>
-            <div>
-              <label for="favorite_song">Favorite BTS song (optional)</label>
-              <input id="favorite_song" name="favorite_song" type="text" maxlength="80" placeholder="e.g. Spring Day, Save ME" />
-            </div>
-            <div class="full-span">
-              <label for="keepsake_theme">Cover style</label>
-              <select id="keepsake_theme" name="keepsake_theme">
-                <option value="Midnight Purple & Gold">Midnight Purple &amp; Gold (Shown above)</option>
-                <option value="Soft Lavender Cream">Soft Lavender Cream</option>
-                <option value="Winter Starlight">Winter Starlight</option>
-              </select>
-            </div>
-          </div>
-        </section>
-
         <div class="summary-box" aria-live="polite">
-          <div class="summary-line">
-            <span>Open Letter &amp; personal reply</span>
-            <span id="summaryBase">$8</span>
-          </div>
-          <div class="summary-line" id="summaryKeepsakeRow" hidden>
-            <span>Private 6-page Keepsake PDF</span>
-            <span>+$9</span>
-          </div>
-          <div class="summary-line total">
-            <span>Total today</span>
+          <div class="summary-line total" style="margin-top:0;padding-top:0;border-top:none;">
+            <span>Total today (Open Letter &amp; personal reply)</span>
             <span id="summaryTotal">$8</span>
           </div>
         </div>
@@ -1126,9 +1088,9 @@
     <div id="statusBox" class="status" role="status" tabindex="-1"></div>
     <button type="button" id="retryBtn" class="submit-btn" hidden>Check Payment Status</button>
 
-    <p class="footer-note">Secure payment by Stripe • Private forever • Add purpleskycomfort@gmail.com to contacts so your reply arrives safely.</p>
+    <p class="footer-note">Secure payment by Stripe • Your letter stays private forever.</p>
     <p class="footer-links">
-      <a href="/privacy">Privacy &amp; Disclaimer</a> • <a href="mailto:purpleskycomfort@gmail.com">purpleskycomfort@gmail.com</a>
+      <a href="/privacy">Privacy &amp; Disclaimer</a>
     </p>
   </main>
 

@@ -38,13 +38,10 @@ function syncKeepsakeUi() {
 function updateButtonAmount() {
   const val = Number(amountInput?.value || 8);
   const base = Number.isFinite(val) && val >= 4 ? val : 4;
-  const hasKeepsake = Boolean(keepsakeToggle?.checked);
-  const total = hasKeepsake ? base + KEEPSAKE_USD : base;
-  if (summaryBase) summaryBase.textContent = `$${base}`;
+  const hasKeepsake = false;
+  const total = base;
   if (summaryTotal) summaryTotal.textContent = `$${total}`;
-  submitButton.textContent = hasKeepsake
-    ? `Send My Letter + Keepsake PDF 💜 ($${total})`
-    : `Send My Letter 💜 ($${total})`;
+  submitButton.textContent = `Send My Letter 💜 ($${total})`;
 }
 
 amountInput?.addEventListener('input', updateButtonAmount);
